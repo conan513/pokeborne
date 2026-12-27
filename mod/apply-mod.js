@@ -96,10 +96,12 @@ const guardWalkOld = 'let r=`gw_`+h1[Q.sec],i=j$().mon.clips[r];';
 const guardWalkNew = 'let _cl=j$().mon.clips,r=`gw_`+h1[Q.sec],i=_cl[r];if(!i){let _fb=window.__pbPickGuardWalk?.(_cl,h1[Q.sec]);_fb&&(r=_fb,i=_cl[r])}/*PB_SOULS_GW*/';
 const grenBuildOld = 'let c=JH(r.mon.scene,e[t],e.sv_00100_run01_loop,i.course);c&&(e[c.name]=c)}catch';
 const grenBuildNew = 'let c=JH(r.mon.scene,e[t],e.sv_00100_run01_loop,i.course);c&&(e[c.name]=c);window.__pbBuildGreninjaGuardClips?.(r.mon.scene,e,Ye)/*PB_SOULS_GREN_BUILD*/}catch';
+const grenCibleOld = 'm.push({t:e})},cibleVerrou:p,visee:';
+const grenCibleNew = 'm.push({t:e})},cibleVerrou:p,cibleGarde:()=>{let _l=p();if(_l)return _l;let _e=o(),_b=null,_bd=10;for(let _x of d()){if(_x.prop)continue;let _d=Math.hypot(_x.x-_e.x,_x.z-_e.z)-(_x.r||0);_d<_bd&&(_bd=_d,_b=_x)}return _b},/*PB_SOULS_GREN_CIBLE*/visee:';
 const grenEntryOld = 'd.mode=`garde`,d.t=0,d.nom=`Garde`,d.loco=``,C(),m(CH(`Blocking`),{loop:!0,fondu:.1}),d.loco=`garde`;';
-const grenEntryNew = 'd.mode=`garde`,d.t=0,d.nom=`Garde`,d.loco=``,(()=>{let _lk=n.cibleVerrou?.();_lk&&(d.yaw=Math.atan2(_lk.x-d.x,_lk.z-d.z))})(),m(CH(`Blocking`),{loop:!0,fondu:.1}),d.loco=`garde`;/*PB_SOULS_GREN_ENTRY*/';
+const grenEntryNew = 'd.mode=`garde`,d.t=0,d.nom=`Garde`,d.loco=``,(()=>{let _lk=n.cibleGarde?.()??n.cibleVerrou?.();_lk&&(d.yaw=Math.atan2(_lk.x-d.x,_lk.z-d.z))})(),m(CH(`Blocking`),{loop:!0,fondu:.1}),d.loco=`garde`;/*PB_SOULS_GREN_ENTRY*/';
 const grenGuardOld = 'else if(d.mode===`garde`){d.t+=t,C(),d.paradeJ>0&&(d.paradeJ-=t,d.paradeJ<=0&&(m(CH(`Blocking`),{loop:!0,fondu:.1}),d.loco=`garde`));let e=p>.2?2.4*Math.min(1,p):0;d.vit+=(e-d.vit)*Math.min(1,t*sH.accel),d.vit>.2&&p>.2&&(d.x+=c.x/p*d.vit*t,d.z+=c.z/p*d.vit*t),';
-const grenGuardNew = 'else if(d.mode===`garde`){/*PB_SOULS_GREN_GW*/d.t+=t;{let _lk=n.cibleVerrou?.();_lk&&(d.yaw+=_(Math.atan2(_lk.x-d.x,_lk.z-d.z)-d.yaw)*Math.min(1,t*sH.virage*1.15))}d.paradeJ>0&&(d.paradeJ-=t);let e=p>.2?2.4*Math.min(1,p):0;d.vit+=(e-d.vit)*Math.min(1,t*sH.accel),d.vit>.2&&p>.2&&(d.x+=c.x/p*d.vit*t,d.z+=c.z/p*d.vit*t),!(d.paradeJ>0)&&(d.vit>.15&&p>.2?(()=>{let _cn=window.__pbPickGreninjaGuardClip?.(c.x/p,c.z/p,d.yaw,a)||TH;d.loco!==_cn&&(d.loco=_cn,m(_cn,{loop:!0,fondu:.18}));let _sp=Math.max(.5,u(_cn)||1.6);f&&(f.timeScale=Math.max(.85,Math.min(1.8,d.vit/_sp)));de(d.vit,t,_sp,_cn,`guard`)})():d.loco!==`garde`&&(m(CH(`Blocking`),{loop:!0,fondu:.18}),d.loco=`garde`)),';
+const grenGuardNew = 'else if(d.mode===`garde`){/*PB_SOULS_GREN_GW*/d.t+=t;{let _lk=n.cibleGarde?.()??n.cibleVerrou?.();_lk&&(d.yaw+=_(Math.atan2(_lk.x-d.x,_lk.z-d.z)-d.yaw)*Math.min(1,t*sH.virage*1.15))}d.paradeJ>0&&(d.paradeJ-=t);let e=p>.2?2.4*Math.min(1,p):0;d.vit+=(e-d.vit)*Math.min(1,t*sH.accel),d.vit>.2&&p>.2&&(d.x+=c.x/p*d.vit*t,d.z+=c.z/p*d.vit*t),!(d.paradeJ>0)&&(d.vit>.15&&p>.2?(()=>{let _cn=window.__pbPickGreninjaGuardClip?.(c.x/p,c.z/p,d.yaw,a)||TH;d.loco!==_cn&&(d.loco=_cn,m(_cn,{loop:!0,fondu:.18}));let _sp=Math.max(.5,u(_cn)||1.6);f&&(f.timeScale=Math.max(.85,Math.min(1.8,d.vit/_sp)));de(d.vit,t,_sp,_cn,`guard`)})():d.loco!==`garde`&&(m(CH(`Blocking`),{loop:!0,fondu:.18}),d.loco=`garde`)),';
 
 patchFile(
   path.join(ASSETS_DIR, 'mobs-CSkD45_y.js'),
@@ -112,6 +114,7 @@ patchFile(
     .replace(bossFlashOld, bossFlashNew)
     .replace(guardWalkOld, guardWalkNew)
     .replace(grenBuildOld, grenBuildNew)
+    .replace(grenCibleOld, grenCibleNew)
     .replace(grenEntryOld, grenEntryNew)
     .replace(grenGuardOld, grenGuardNew),
   (txt) => txt
@@ -122,6 +125,7 @@ patchFile(
     .replace(bossFlashNew, bossFlashOld)
     .replace(guardWalkNew, guardWalkOld)
     .replace(grenBuildNew, grenBuildOld)
+    .replace(grenCibleNew, grenCibleOld)
     .replace(grenEntryNew, grenEntryOld)
     .replace(grenGuardNew, grenGuardOld)
 );
