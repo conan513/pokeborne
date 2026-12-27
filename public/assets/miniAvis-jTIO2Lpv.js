@@ -1,0 +1,1 @@
+export{t as bandeauAvis}from"./miniAvis-DpR3OeuA.js";

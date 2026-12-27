@@ -1,0 +1,1 @@
+export{n as creerScene}from"./scene-DIjOjo6b.js";

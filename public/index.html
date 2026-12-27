@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<!-- (16 déc., vidéo du téléphone : « rotation au loading ») chaque changement de page relâche le verrou paysage : Android repasse en
+     portrait le temps que la nouvelle page le repose (pwa.ts). Dans l'appli installée, au tactile, pendant les 2 premières secondes de
+     la page, un écran noir couvre le portrait : on ne voit plus le jeu de travers pendant la bascule. -->
+<style>html.pbDebut:after{content:"";z-index:2147483647;pointer-events:none;background:#000;display:none;position:fixed;inset:0}@media (orientation:portrait) and (pointer:coarse){html.pbDebut:after{display:block}}</style>
+<!-- (17 déc. soir, « il reste une barre noire au bas du téléphone ») iOS 26 et plus, appli installée avec la barre d'état translucide :
+     la vue web s'arrête une barre d'état trop tôt en bas (WebKit 301108), et cette bande n'est jamais peinte, aucun CSS n'y dessine.
+     Contournement publié (frappe-ui #1284) : un document au moins aussi haut que l'écran, et iOS étend la vue jusqu'en bas. Téléphone
+     debout seulement (couché, il n'y a pas de bande). `data-tourne` : cette feuille n'a pas de copie tournée (core/ecran.ts). -->
+<style data-tourne="fixe">@media (orientation:portrait){html.iosApp{min-height:var(--ios-h)}}</style>
+<script>(function(){try{if(/iPhone|iPod/.test(navigator.userAgent)&&navigator.standalone){var h=document.documentElement;h.classList.add('iosApp');h.style.setProperty('--ios-h',Math.max(screen.width,screen.height)+'px')}}catch(e){}})();</script>
+<script>(function(){try{if(!(matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches||navigator.standalone))return;var h=document.documentElement,q=matchMedia('(orientation: landscape)'),fin=function(){h.classList.remove('pbDebut')};h.classList.add('pbDebut');setTimeout(function(){if(q.matches)fin();else{q.addEventListener('change',function(){if(q.matches)setTimeout(fin,150)});setTimeout(fin,8000)}},1200)}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<script>
+/* 15 nov. (vidéo mobile : « LOADING… » à l'envers, puis « Tourne ton téléphone » à chaque écran) : le verrou paysage de l'appli installée
+   saute à chaque changement de page (il tient au document), et seul l'accueil le reposait (pwa.ts), après le chargement du jeu. Avec la
+   rotation auto coupée, chaque page s'ouvrait donc en portrait. On le repose ici, première chose de chaque page, avant la feuille des
+   polices qui bloque les scripts. Pas dans le manifeste : un verrou là empêchait l'icône de s'ouvrir sur Android (pwa.ts). */
+try { if (matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone) { var o = screen.orientation; if (o && o.lock) o.lock('landscape').catch(function () {}); } } catch (e) {}
+/* 21 déc. : les paramètres de la page ne sont pas toujours dans l'adresse. Sur patch.gg, un changement de page est un rechargement, ses
+   paramètres attendent dans sessionStorage (pokeborne.qs.suivant) ; après un F5, ils reviennent de pokeborne.qs. Même logique que
+   core/url.ts : sans elle, le lancement d'une partie sur patch montrait le décor de l'Expédition 5 ou 6 s avant son écran de chargement. */
+var QS0 = location.search;
+try { var s0 = sessionStorage.getItem('pokeborne.qs.suivant'); if (s0 !== null) QS0 = s0;
+  else if (!QS0 && (performance.getEntriesByType('navigation')[0] || {}).type === 'reload') QS0 = sessionStorage.getItem('pokeborne.qs') || ''; } catch (e) {}
+/* 9 déc. : partie de l'Expédition lancée depuis une faille (&charge) : l'écran de chargement de l'Expédition (accueil/chargementExpe.ts)
+   prend la suite de la faille ; l'écran « CHARGEMENT… » ne doit pas apparaître entre les deux. */
+try { if (/[?&]mode=expedition/.test(QS0) && /[?&]charge/.test(QS0)) document.documentElement.className += ' xcharge'; } catch (e) {}
+/* 14 déc. (« reprends juste notre loader pregame au lancement de l'URL, si besoin ») : à l'ouverture de l'accueil (pas de ?mode=), l'écran
+   « CHARGEMENT… » laisse place à l'écran de chargement de l'Expédition, en version légère (#xOuv, plus bas) : le temple, le logo, la barre
+   crème. Il ne se montre que si l'accueil met plus de 0,4 s à arriver. */
+try { if (!/[?&]mode=/.test(QS0)) document.documentElement.className += ' xouv'; } catch (e) {}
+</script>
+<style>html.xcharge #load{background:#070b18 url(assets/expedition/accueil/temple.webp) 70% 55%/cover no-repeat}html.xcharge #load:after{content:"";background:linear-gradient(#070b18b3 0%,#070b1800 26%),linear-gradient(#070b1800 52%,#070b18bf 78%,#070b18f5 100%);position:absolute;inset:0}html.xcharge #loadBox{visibility:hidden}html.xcharge #loadErr:not([hidden]){visibility:visible;z-index:10001;position:relative}</style>
+<style>@font-face{font-family:Pirata One;src:url(fonts/pirata-one-latin-400-normal.woff2)format("woff2");font-weight:400;font-display:block}html.xouv #load{background:#070b18}html.xouv #loadBox{visibility:hidden}#xOuv{display:none}html.xouv #xOuv{z-index:10000;color:#f3e6c8;opacity:0;pointer-events:none;background:#070b18;transition:opacity .3s;display:block;position:fixed;inset:0;overflow:hidden}html.xouv #xOuv.vu{opacity:1;pointer-events:auto}html.xouv #xOuv.sort{opacity:0;pointer-events:none}#xOuv .xoFond{position:absolute;inset:0;overflow:hidden}#xOuv .xoFond img{object-fit:cover;opacity:0;width:100%;height:100%;animation:45s linear infinite both xoSlide;position:absolute;inset:0}@keyframes xoSlide{0%{opacity:0;transform:scale(1.02)}4%{opacity:1}11.11%{opacity:1}15.11%{opacity:0;transform:scale(1.07)}to{opacity:0;transform:scale(1.07)}}#xOuv .xoVoile{background:linear-gradient(#070b18b3 0%,#070b1800 26%),linear-gradient(#070b1800 58%,#070b1859 80%,#070b18e6 100%),linear-gradient(90deg,#070b1800 34%,#070b18cc 60%,#070b18f5 100%);position:absolute;inset:0}#xOuv .xoBloc{flex-direction:column;align-items:stretch;width:min(520px,36vw);display:flex;position:absolute;top:50%;right:6.25vw;transform:translateY(-50%)}#xOuv .xoNom{align-items:flex-start;gap:12px;margin-bottom:26px;display:flex}#xOuv .xoNom h1{margin:0;line-height:0;position:relative}#xOuv .xoMode{letter-spacing:.42em;text-transform:uppercase;white-space:nowrap;background:linear-gradient(#fff4d6 15%,#f5cf86 60%,#dea856 100%);color:#0000;filter:drop-shadow(0 2px 3px #030814e6);-webkit-background-clip:text;background-clip:text;padding-bottom:.62em;font:700 clamp(11px,1.15vw,18px)/1.15 Syncopate,Archivo,sans-serif;position:absolute;top:79%;right:4%}#xOuv .xoMode:after{content:"";background:linear-gradient(270deg,#f5cf86,#f5cf8600);width:55%;height:2px;position:absolute;bottom:.2em;right:.42em}#xOuv .xoMode:before{content:"";background:#5cd0ff;width:10px;height:10px;position:absolute;bottom:calc(.2em - 4px);right:calc(.42em - 5px);transform:rotate(45deg);box-shadow:0 0 0 2px #061a38e6}@font-face{font-family:Syncopate;src:url(fonts/syncopate-latin-700-normal.woff2)format("woff2");font-weight:700;font-display:swap}#xOuv .xoNom h1 img{width:auto;height:clamp(100px,12.6vw,196px);display:block}#xOuv .xoNom span{color:#f0f6ff;letter-spacing:.06em;background:#1f5fe0;border-radius:10px;margin-top:14px;padding:3px 10px;font:italic 700 13px Inter,system-ui,sans-serif}#xOuv .xoPiste{background:#f3e6c829;height:5px;position:relative;overflow:hidden}#xOuv .xoPiste i{background:#f3e6c8;width:0;height:100%;display:block;position:relative;overflow:hidden}#xOuv .xoPiste b{transform-origin:0;will-change:transform;background:#f3e6c8;animation:30s linear forwards xoEst;position:absolute;inset:0;transform:scaleX(0)}@keyframes xoEst{0%{transform:scaleX(0)}4.17%{transform:scaleX(.16)}8.33%{transform:scaleX(.29)}12.5%{transform:scaleX(.395)}16.67%{transform:scaleX(.481)}20.83%{transform:scaleX(.55)}25%{transform:scaleX(.606)}29.17%{transform:scaleX(.652)}33.33%{transform:scaleX(.689)}37.5%{transform:scaleX(.72)}41.67%{transform:scaleX(.744)}45.83%{transform:scaleX(.764)}50%{transform:scaleX(.78)}54.17%{transform:scaleX(.793)}58.33%{transform:scaleX(.804)}62.5%{transform:scaleX(.813)}66.67%{transform:scaleX(.82)}70.83%{transform:scaleX(.825)}75%{transform:scaleX(.83)}79.17%{transform:scaleX(.834)}83.33%{transform:scaleX(.837)}87.5%{transform:scaleX(.839)}91.67%{transform:scaleX(.841)}95.83%{transform:scaleX(.843)}to{transform:scaleX(.844)}}#xOuv .xoPiste i:after{content:"";background:linear-gradient(90deg,#0000,#ffffffbf,#0000);width:120px;animation:1.6s linear infinite xoLueur;position:absolute;inset:0}@keyframes xoLueur{0%{transform:translate(-120px)}to{transform:translate(600px)}}#xOuv .xoLigne{justify-content:space-between;align-items:baseline;gap:12px;margin-top:10px;display:flex}#xOuv .xoLigne em{color:#c9c2b0;font:italic 500 13px Inter,system-ui,sans-serif}#xOuv .xoLigne span{color:#c9c2b0;font:500 13px JetBrains Mono,ui-monospace,monospace}#xOuv .xoTip{text-align:right;color:#c9c2b0d9;text-shadow:0 1px 2px #000;max-width:min(520px,36vw);margin:0;font:500 13px/1.5 Inter,system-ui,sans-serif;position:absolute;bottom:26px;right:6.25vw}#xOuv .xoTip b{color:#e8a25a;font-weight:700}@media (max-height:540px),(max-width:900px){#xOuv .xoBloc{width:38vw;right:28px}#xOuv .xoNom{gap:8px;margin-bottom:14px}#xOuv .xoNom span{border-radius:8px;margin-top:7px;padding:2px 7px;font-size:10px}#xOuv .xoPiste{height:4px}#xOuv .xoLigne em,#xOuv .xoLigne span{font-size:11px}#xOuv .xoTip{max-width:38vw;font-size:11px;bottom:12px;right:28px}}@media (prefers-reduced-motion:reduce){#xOuv .xoFond img{animation:none}#xOuv .xoFond img:first-child{opacity:1}}</style>
+<link rel="preload" as="image" href="./assets/expedition/accueil/temple.webp">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/pirata-one-latin-400-normal.woff2">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Pokéborne</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#07080d">
+<link rel="icon" type="image/png" href="./icons/pb-favicon.png" sizes="64x64">
+<link rel="apple-touch-icon" href="./icons/pb-apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Pokeborne">
+<script>
+window.addEventListener('error',e=>{ if(e.message==='Script error.'&&!e.filename)return; /* erreur d'un script étranger au jeu (navigateur d'appli, extension) : rien à montrer au joueur */ const el=document.getElementById('loadErr'); if(el&&document.getElementById('load')){ el.hidden=false; el.textContent='Erreur : '+(e.message||e); } });
+window.addEventListener('unhandledrejection',e=>{ const el=document.getElementById('loadErr'); if(el&&document.getElementById('load')){ el.hidden=false; el.textContent='Erreur : '+(e.reason&&e.reason.message||e.reason); } });
+/* (14 déc., « j'ai ça à chaque fois mais après j'accède quand même à l'accueil ») ce garde-fou date de three.js chargé depuis un CDN : il
+   attendait un drapeau que seuls les modes posaient, jamais l'accueil, et s'allumait à tort dès que l'accueil passait 9 s. Le drapeau est
+   maintenant posé dès que le code du jeu est arrivé (main.ts) ; le message ne parle plus que d'un vrai échec, après 25 s. */
+/* (18 déc., « le jeu ne s'est pas chargé » après deux mises en ligne rapprochées) pendant une mise en ligne, Pages a pu répondre la page
+   d'accueil (HTML, 200) à la place d'un fichier du jeu pas encore servi, et le navigateur l'a gardée 4 h sous le nom du fichier : le jeu ne
+   démarrait plus, même en rechargeant. Remède : retélécharger sans cache les fichiers de la page (le script du jeu, ses morceaux préchargés,
+   ses styles), puis recharger, une fois par onglet. Sert à l'échec du script du jeu et au garde-fou des 25 s. */
+/* (18 déc. 01:23) juste après une mise en ligne, le domaine sert encore quelques dizaines de secondes la page d'accueil à la place des
+   nouveaux fichiers : réparer trop tôt regarde le même faux fichier. Trois essais par onglet, espacés (0, 15 s, 45 s), en le disant. */
+window.__reparerCache=function(){ let n=0; try{ n=+(sessionStorage.getItem('pb-repare')||0); if(n>=3)return false; sessionStorage.setItem('pb-repare',String(n+1)); }catch(e){ return false; }
+  const m=document.getElementById('loadMsg'); if(m) m.textContent='MISE À JOUR DU JEU…'; const er=document.getElementById('loadErr'); if(er) er.hidden=true;
+  const u=[...document.querySelectorAll('script[type=module][src],link[rel=modulepreload][href],link[rel=stylesheet][href]')].map(x=>x.src||x.href).filter(x=>x&&x.indexOf(location.origin+'/assets/')===0);
+  setTimeout(()=>Promise.all(u.map(x=>fetch(x,{cache:'reload'}).catch(()=>{}))).then(()=>{ if(window.__labBoot) return; /* (23 déc.) le jeu a démarré entre-temps : on ne le recharge pas */ try{ window.__raisonRecharge&&window.__raisonRecharge('reparer cache '+n); }catch(e){} location.reload(); }),[0,15000,45000][n]); return true; };
+/* (23 déc., Opera et Brave : 1 joueur Opera sur 6 seulement arrivait en jeu) Cloudflare ajoute à la page sa mesure d'audience
+   (static.cloudflareinsights.com/beacon.min.js), en type="module" elle aussi ; le bloqueur de pub intégré d'Opera et de Brave la refuse, et
+   on prenait cet échec pour celui du jeu : trois rechargements à 0, 15 et 45 s, alors que tout marchait. Seul un script du jeu compte. */
+window.addEventListener('error',e=>{ const t=e.target; if(t&&t.tagName==='SCRIPT'&&t.type==='module'&&!window.__labBoot&&String(t.src).indexOf(location.origin+'/')===0&&t.src.indexOf('/assets/')>0) window.__reparerCache(); },true);
+/* (22 déc., Brave, Trello #207 « page constantly refreshing ») sur un chargement lent, le code du jeu était déjà là mais pas encore fini
+   (son fichier principal téléchargé : __codeLu, par la mesure du navigateur ; le code attend encore une traduction ou un morceau) : on « réparait » quand même, et chaque réparation rechargeait la page, donc la boucle.
+   Code arrivé : pas de réparation, seulement le message à 60 s s'il n'a toujours pas fini. */
+window.__codeLu=function(){ if(window.__codeArrive) return true; try{ const e=document.querySelector('script[type=module][src]'), r=e&&performance.getEntriesByName(e.src)[0]; return !!(r&&r.responseEnd>0&&r.transferSize!==0||r&&r.responseEnd>0&&r.decodedBodySize>0); }catch(x){ return false; } };
+/* (23 déc., Opera : 16 joueurs en 24 h, 12 jamais arrivés en jeu) le fichier du jeu mettait plus de 25 s à arriver : le garde-fou le
+   prenait pour un cache cassé, rechargeait, et le téléchargement repartait de zéro (3 fois : 0, 15, 45 s). Un téléchargement encore en
+   cours ne se voit pas dans la mesure du navigateur : on ne répare plus à 25 s que si le fichier est arrivé en erreur (statut HTTP hors
+   2xx) ; un cache cassé (page d'accueil servie à la place du script) passe par l'erreur du script, juste au-dessus. Sinon on attend,
+   et le message de 60 s dit de vérifier la connexion. */
+window.__codeEnErreur=function(){ try{ const e=document.querySelector('script[type=module][src]'), r=e&&performance.getEntriesByName(e.src)[0]; return !!(r&&r.responseEnd>0&&r.responseStatus&&(r.responseStatus<200||r.responseStatus>299)); }catch(x){ return false; } };
+setTimeout(()=>{ if(!window.__labBoot&&!window.__codeLu()&&window.__codeEnErreur()&&document.getElementById('load')) window.__reparerCache(); },25000);
+setTimeout(()=>{ if(!window.__labBoot&&document.getElementById('load')){ const el=document.getElementById('loadErr'); if(el&&el.hidden){ el.hidden=false; el.textContent="Le jeu ne s'est pas chargé. Vérifie ta connexion internet puis recharge la page."; } } },60000);
+</script>
+  <script type="module" crossorigin src="./assets/index-P9FETQ16.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/url-zDqMDfmh.js">
+  <link rel="modulepreload" crossorigin href="./assets/consent-DB95TGjd.js">
+  <link rel="modulepreload" crossorigin href="./assets/i18n-mdEK2FRc.js">
+  <link rel="modulepreload" crossorigin href="./assets/salon-DKofWO2x.js">
+  <link rel="modulepreload" crossorigin href="./assets/compte-CMQLtlUd.js">
+  <link rel="modulepreload" crossorigin href="./assets/interface-cuZK4Q5z.js">
+  <link rel="modulepreload" crossorigin href="./assets/traceDepart-D-GGQsHS.js">
+  <link rel="modulepreload" crossorigin href="./assets/sortie-jPAkwWUc.js">
+  <link rel="modulepreload" crossorigin href="./assets/boiteNoire-C1eaSHo8.js">
+  <link rel="modulepreload" crossorigin href="./assets/avis-DAj3dF2v.js">
+  <link rel="modulepreload" crossorigin href="./assets/expeVisuels-C7-lTaTt.js">
+  <link rel="modulepreload" crossorigin href="./assets/navExpe-B-JJtB7Q.js">
+  <link rel="modulepreload" crossorigin href="./assets/logos-CvqPC0Zz.js">
+  <link rel="modulepreload" crossorigin href="./assets/heroes-DemCd5Ov.js">
+  <link rel="modulepreload" crossorigin href="./assets/appli-CdZQY6Lq.js">
+  <link rel="modulepreload" crossorigin href="./assets/cadeau-C7yn9Gs9.js">
+  <link rel="modulepreload" crossorigin href="./assets/roles-7Sr4m6JV.js">
+  <link rel="modulepreload" crossorigin href="./assets/dexListe-wbclzTXs.js">
+  <link rel="modulepreload" crossorigin href="./assets/gamepad-WDmY9Pfv.js">
+  <link rel="modulepreload" crossorigin href="./assets/compteUi-ElqubH2d.js">
+  <link rel="modulepreload" crossorigin href="./assets/events-ZYLN10SQ.js">
+  <link rel="modulepreload" crossorigin href="./assets/jour-K64RkMjQ.js">
+  <link rel="modulepreload" crossorigin href="./assets/cadre-CQjFtgIb.js">
+  <link rel="modulepreload" crossorigin href="./assets/classement-Dd41W7IP.js">
+  <link rel="modulepreload" crossorigin href="./assets/jourAccueil-DjyZsYRK.js">
+  <link rel="modulepreload" crossorigin href="./assets/metaExpe-pbbhuDrr.js">
+  <link rel="modulepreload" crossorigin href="./assets/herosExpe-Ch9rZNzx.js">
+  <link rel="modulepreload" crossorigin href="./assets/accueilExpe-BtQCYye0.js">
+  <link rel="modulepreload" crossorigin href="./assets/acces-D_pFbYfy.js">
+  <link rel="modulepreload" crossorigin href="./assets/demarrage-CxuzaaJP.js">
+  <link rel="stylesheet" crossorigin href="./assets/avis-BdVodP5j.css">
+  <link rel="stylesheet" crossorigin href="./assets/expeVisuels-heX7dE2a.css">
+  <link rel="stylesheet" crossorigin href="./assets/logos-CeP9cNSu.css">
+  <link rel="stylesheet" crossorigin href="./assets/compteUi-CBSLal2-.css">
+  <link rel="stylesheet" crossorigin href="./assets/jourAccueil-DuzLwlCx.css">
+  <link rel="stylesheet" crossorigin href="./assets/accueilExpe-DJgc_5ps.css">
+  <link rel="stylesheet" crossorigin href="./assets/index-JNrvwf4z.css">
+  <link rel="stylesheet" crossorigin href="./assets/cartes-DwNqXgZL.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud" id="vig"></div>
+<div class="hud" id="flash"></div>
+<div class="hud" id="pl"><div id="medal"><img src="./assets/portraits/brasegali.webp" alt=""></div><div class="nm" id="pName">BRASÉGALI</div><div class="bar"><i class="chip" id="pchip"></i><i class="hp" id="php"></i><span id="phpI"><svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8.3 3.2 5 6.5 5c2 0 3.6 1.1 4.5 2.6l1 1.4 1-1.4C13.9 6.1 15.5 5 17.5 5 20.8 5 23 8.3 21.5 11.8 19.5 16.4 12 21 12 21z"/></svg></span><b id="phpN"></b></div><div id="plSub"><span id="dash" data-n="2"><svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M4 8h9M2 12h13M4 16h9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M15 6l7 6-7 6z"/></svg><i></i><i></i><small>Roulade</small></span><span id="mgL"><svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.5 6.5L21 9l-5 4.5L17.5 21 12 17l-5.5 4L8 13.5 3 9l6.5-.5z"/></svg><small>Méga</small><b id="mgP">0 %</b></span></div><div class="bar" id="st"><i class="st" id="pst"></i></div><div class="bar" id="mg"><i class="mg" id="pmg"></i></div><div id="mgHint">M / A (Switch) : MÉGA-ÉVOLUTION</div></div>
+<div class="hud" id="boss"><div class="nm">Zekrom</div><div class="bar"><i class="chip" id="bchip"></i><i class="hp" id="bhp"></i></div><div id="bpostW"><i id="bpost"></i></div></div>
+<div class="hud" id="title"></div>
+<div id="speed"></div><div id="fade"></div><div id="lbT"></div><div id="lbB"></div><div id="cineName">ZEKROM</div><div id="cineSub">le dragon de l'idéal noir</div><div id="skip">ESPACE · PASSER</div>
+<div class="hud" id="pop"></div>
+<div class="hud" id="lockDot"></div>
+<div class="hud" id="dead"><span id="deadTxt">VOUS ÊTES MORT</span></div>
+<div id="hint"><span class="kbOnly"></span><span class="padOnly padSw"></span><span class="padOnly padXb"></span></div>
+<div id="panel">
+  <h1><a class="back" href="./">←</a> Pokeborne · Zekrom</h1>
+  <div id="tl"><div class="p" id="tP"></div><div class="h" id="tH"></div><div class="r" id="tR"></div><b id="tB"></b></div>
+  <p class="lbl">Attaques</p>
+  <div class="row" id="atks">
+    <button data-a="cross">Éclair Croix</button><button data-a="thunder">Fatal-Foudre</button><button data-a="puddles">Surtension</button>
+    <button data-a="fusion">Charge Foudre</button><button data-a="tail">Draco-Queue</button><button data-a="chain">Chaîne de foudre</button><button data-a="orbs">Orbes</button><button data-a="night">Nuit d'orage</button><button data-a="claw">Griffe Foudre</button><button data-a="fang">Croc Éclair</button><button data-a="tera">Chute Téra-Voltage</button>
+  </div>
+  <p class="lbl">Rendu</p>
+  <div class="row"><button id="tPaint" aria-pressed="true">Shader stylisé</button><button id="tHard" aria-pressed="true">Toon net + contours</button><button id="tBloom" aria-pressed="true">Bloom</button><button id="bKat">Méga-Évolution</button><button id="bIntro">Rejouer l'entrée</button></div>
+  <p class="lbl">Réglages</p>
+  <div class="row"><button id="tTop" aria-pressed="false">Vue de dessus</button><button id="tAuto" aria-pressed="true">Enchaînement auto</button><button id="tP2" aria-pressed="false">Phase 2</button><button id="tSlow" aria-pressed="false">Ralenti ×0,25</button><button id="tZone" aria-pressed="false">Zones</button></div>
+</div>
+<div id="home">
+  <div class="homeBox">
+    <h1>POKEBORNE</h1>
+    <p class="tag">l’ascension de la Dragospire</p>
+    <nav id="homeMain">
+      <a class="card big play" href="?mode=jeu"><b>Jouer</b><span>Le pied de la Dragospire : préparer Braségali, puis l’ascension jusqu’à Zekrom.</span></a>
+      <button class="card big" id="toLabs" type="button"><b>Laboratoire</b><span>Les bancs de test : Braségali, Zekrom, les mobs, la map, l’ascension avec ses raccourcis.</span></button>
+    </nav>
+    <nav id="homeLabs" hidden>
+      <a class="card" href="?mode=perso"><b>Lab · Braségali</b><span>Clips, moveset et effets, Méga-Évolution, CT, réglages en direct.</span></a>
+      <a class="card" href="?mode=rogue"><b>Lab · Ascension</b><span>Le chapitre 1 avec le panneau de test : graines, téléportation aux emplacements.</span></a>
+      <a class="card" href="?mode=boss"><b>Boss fight</b><span>Braségali contre Zekrom, cinématique d’entrée puis combat.</span></a>
+      <a class="card" href="?mode=zekrom"><b>Lab · Zekrom</b><span>Ses clips, ses attaques sur une cible, sa couche procédurale.</span></a>
+      <a class="card" href="?mode=reshiram"><b>Lab · Reshiram</b><span>Boss du chapitre 2 : clips, vol, attaques de flamme blanche sur une cible.</span></a>
+      <a class="card" href="?mode=reshiboss"><b>Combat · Reshiram</b><span>Le héros (build de fin de partie) contre Reshiram : PV, posture, exécutions, cerveau.</span></a>
+      <a class="card" href="?mode=mobs"><b>Lab · Mobs</b><span>Les gardiens de la Dragospire : clips PSMD et animations reciblées.</span></a>
+      <a class="card" href="?mode=map"><b>Map · Dragospire (V2)</b><span>L’ancienne greybox de la montée, pour référence.</span></a>
+      <button class="card back" id="toMain" type="button"><b>← Retour</b></button>
+    </nav>
+  </div>
+</div>
+<div id="load"><div id="loadBox"><p id="loadMsg">CHARGEMENT…</p>
+  <div id="pick" hidden><p>Choisis le modèle de Zekrom dans ton dossier <b>PSMD_glb/glb</b> :<br><code>0644_zekrom_10.glb</code></p>
+  <label class="pickBtn">Choisir le fichier<input id="files" type="file" accept=".glb" multiple hidden></label><p class="small">Tu peux aussi le glisser-déposer ici. Il est lu et gardé dans ton navigateur, rien n'est envoyé. Tu ne le choisis qu'une fois.</p></div>
+  <p id="loadErr" class="err" hidden></p></div></div>
+<div id="xOuv" role="status" aria-live="polite"><div class="xoFond" aria-hidden="true"></div><div class="xoVoile" aria-hidden="true"></div>
+  <div class="xoBloc"><div class="xoNom"><h1><img src="./assets/logo/pokeborne.svg" alt="Pokéborne" width="1350" height="536"><i class="xoMode">Expédition</i></h1><span>BÊTA</span></div>
+    <div class="xoPiste"><b></b><i></i></div><div class="xoLigne"><em>Le temple s’éveille</em><span>0 %</span></div></div>
+  <p class="xoTip"><b>Astuce :</b> <span>Des yeux dorés annoncent un coup qu’on peut parer ; rouges, il faut l’esquiver.</span></p></div>
+<script>
+/* 14 déc. : l'écran d'ouverture (voir en tête de page). La barre suit le code et les styles du jeu reçus (octets des fichiers .js, .css et
+   .woff2 du site, contre le poids de l'accueil mesuré : TOTAL), n'est jamais immobile, ne recule jamais ; à l'arrivée de l'accueil (le jeu
+   retire #load) elle se remplit et l'écran s'efface. Une erreur de chargement (#loadErr) le retire pour laisser lire le message. */
+(function () { try { var D = document.documentElement, el = document.getElementById('xOuv'); if (!el || !D.classList.contains('xouv')) return;
+  var fill = el.querySelector('.xoPiste i'), num = el.querySelector('.xoLigne span'), t0 = performance.now(), tF = t0, oct = 0, aff = 0, TOTAL = 560000 /* poids du code et des styles de l'accueil, mesuré le 14 déc. (tools/qa/ouverture.mjs) */, DELAI = 400;
+  /* le diaporama : les mêmes vues et le même rythme que le chargement de partie ; chaque image n'est demandée que 4 s avant son tour,
+     pour ne pas disputer le réseau au code du jeu */
+  try { var F = el.querySelector('.xoFond'), V = [['temple', '70% 55%'], ['cofagrigus', '62% 45%'], ['iron', '58% 50%'], ['froslass', '56% 45%'], ['citerne', '60% 50%'], ['crustle', '62% 55%'], ['dusknoir', '45% 40%'], ['tresor', '50% 55%'], ['regirock', '50% 40%']];
+    V.forEach(function (v, i) { var im = document.createElement('img'); im.alt = ''; im.decoding = 'async'; im.style.objectPosition = v[1]; im.style.animationDelay = (i * 5 - 2).toFixed(1) + 's'; im.style.visibility = 'hidden'; im.onload = function () { im.style.visibility = ''; };   /* une vue n'apparaît qu'entière (réseau lent : elle se peignait par moitiés) */ F.appendChild(im);
+      setTimeout(function () { if (el.isConnected) im.src = '/assets/expedition/accueil/' + v[0] + '.webp'; }, Math.max(0, (i * 5 - 6) * 1000)); }); } catch (e) {}
+  try { new PerformanceObserver(function (l) { l.getEntries().forEach(function (e) { if (e.name.indexOf(location.origin) === 0 && /\.(js|css|woff2)(\?|$)/.test(e.name)) oct += e.encodedBodySize || e.transferSize || 60000; }); }).observe({ type: 'resource', buffered: true }); } catch (e) {}
+  (function tick() { var now = performance.now(), err = document.getElementById('loadErr');
+    if (err && !err.hidden) { D.classList.remove('xouv'); el.remove(); return; }
+    if (!document.getElementById('load')) { fill.style.width = '100%'; num.textContent = '100 %'; el.classList.add('sort'); setTimeout(function () { el.remove(); D.classList.remove('xouv'); }, 320); return; }
+    if (now - t0 > DELAI) el.classList.add('vu');
+    var cible = Math.min(.95, .88 * Math.min(1, oct / TOTAL) + .07 * (1 - Math.exp(-(now - t0) / 5000))), dtF = Math.min(2, (now - tF) / 1000); tF = now; aff = Math.max(aff, aff + (cible - aff) * (1 - Math.exp(-dtF / .16)));
+    var vu = Math.max(aff, .85 * (1 - Math.exp(-(now - t0) / 6000)));
+    fill.style.width = (aff * 100).toFixed(1) + '%'; var t = Math.round(vu * 100) + ' %'; if (num.textContent !== t) num.textContent = t;
+    requestAnimationFrame(tick); })(); } catch (e) {} })();
+</script>
+<script>
+/* 9 déc. 21 h 18 (« transition faille → chargement pas smooth, un à-coup ») : la faille a gardé l'instantané de son écran de chargement
+   (accueil/chargementExpe.ts, instantaneChargement) ; on le repose ici avant tout module, diaporama repris là où il en était. */
+try { if (document.documentElement.classList.contains('xcharge')) { var sn = JSON.parse(sessionStorage.getItem('xcSnap') || 'null'); sessionStorage.removeItem('xcSnap');
+  if (sn && Date.now() - sn.t < 20000) { var st = document.createElement('style'); st.textContent = sn.css; document.head.appendChild(st);
+    var w = document.createElement('div'); w.innerHTML = sn.html; var el = w.firstElementChild; el.dataset.snap = '1'; var dt = (Date.now() - sn.t) / 1000;
+    el.querySelectorAll('.xslide').forEach(function (i) { i.decoding = 'sync'; i.style.animationDelay = (parseFloat(i.style.animationDelay) - dt).toFixed(2) + 's'; });
+    el.querySelectorAll('.xcEst').forEach(function (i) { i.style.animationDelay = (-dt).toFixed(2) + 's'; });   /* (15 déc.) l'estimation de la barre reprend où elle en était */
+    document.body.appendChild(el); } } } catch (e) {}
+</script>
+
+<script type="module" src="./soulslike-mod.js"></script><!--PB_SOULS_SCRIPT-->
+</body>
+</html>

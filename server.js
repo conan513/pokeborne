@@ -132,12 +132,27 @@ function publicAccount(u) {
   return {
     id: u.id,
     pseudo: u.pseudo,
+    username: u.username || u.pseudo,
     email: u.email || null,
     avatar: u.avatar || null,
     google: false,
     patch: false,
     sauvegarde: { version: u.saveVersion || 0 },
   };
+}
+
+function hashPassword(password, salt = crypto.randomBytes(16).toString('hex')) {
+  const hash = crypto.scryptSync(String(password), salt, 64).toString('hex');
+  return `${salt}:${hash}`;
+}
+
+function verifyPassword(password, stored) {
+  if (typeof stored !== 'string' || !stored.includes(':')) return false;
+  const [salt, expectedHex] = stored.split(':');
+  const actualBuf = crypto.scryptSync(String(password), salt, 64);
+  const expectedBuf = Buffer.from(expectedHex, 'hex');
+  if (actualBuf.length !== expectedBuf.length) return false;
+  return crypto.timingSafeEqual(actualBuf, expectedBuf);
 }
 
 // --- Local Account API (replaces account.pokeborne.fun) ---
@@ -157,6 +172,71 @@ async function handleAccountApi(req, res, subPath) {
       sendJson(req, res, 400, { erreur: 'json_invalide' });
       return;
     }
+  }
+
+  // Simple username + password registration (no email, no verification code)
+  if (subPath === '/register' && req.method === 'POST') {
+    const username = String(body.username || body.pseudo || '').trim();
+    const password = String(body.password || '');
+    if (username.length < 3 || username.length > 16) {
+      sendJson(req, res, 400, { erreur: 'Felhasználónév: 3–16 karakter legyen.' });
+      return;
+    }
+    if (password.length < 4) {
+      sendJson(req, res, 400, { erreur: 'A jelszó legalább 4 karakter legyen.' });
+      return;
+    }
+    const lower = username.toLowerCase();
+    const exists = Object.values(accountDb.users).find(
+      (u) => String(u.username || u.pseudo || '').toLowerCase() === lower
+    );
+    if (exists) {
+      sendJson(req, res, 409, { erreur: 'Ez a felhasználónév már foglalt.' });
+      return;
+    }
+    const id = 'local_' + crypto.randomBytes(6).toString('hex');
+    const user = {
+      id,
+      username,
+      pseudo: username,
+      email: null,
+      passwordHash: hashPassword(password),
+      avatar: null,
+      meta: null,
+      saveVersion: 0,
+      createdAt: Date.now(),
+    };
+    accountDb.users[id] = user;
+    const jeton = crypto.randomBytes(24).toString('hex');
+    accountDb.tokens[jeton] = user.id;
+    saveAccounts();
+    console.log(`[account] Registered "${username}" (${id})`);
+    sendJson(req, res, 200, { jeton, compte: publicAccount(user), nouveau: false });
+    return;
+  }
+
+  // Simple username + password login
+  if (subPath === '/login' && req.method === 'POST') {
+    const username = String(body.username || body.pseudo || '').trim();
+    const password = String(body.password || '');
+    if (!username || !password) {
+      sendJson(req, res, 400, { erreur: 'Add meg a felhasználónevet és a jelszót.' });
+      return;
+    }
+    const lower = username.toLowerCase();
+    const user = Object.values(accountDb.users).find(
+      (u) => String(u.username || u.pseudo || '').toLowerCase() === lower
+    );
+    if (!user || !user.passwordHash || !verifyPassword(password, user.passwordHash)) {
+      sendJson(req, res, 401, { erreur: 'Hibás felhasználónév vagy jelszó.' });
+      return;
+    }
+    const jeton = crypto.randomBytes(24).toString('hex');
+    accountDb.tokens[jeton] = user.id;
+    saveAccounts();
+    console.log(`[account] Login "${user.username}" (${user.id})`);
+    sendJson(req, res, 200, { jeton, compte: publicAccount(user) });
+    return;
   }
 
   if (subPath === '/code' && req.method === 'POST') {
@@ -215,6 +295,16 @@ async function handleAccountApi(req, res, subPath) {
       saveAccounts();
     }
     sendJson(req, res, 200, { ok: true });
+    return;
+  }
+
+  if (subPath === '/cadeau' && req.method === 'GET') {
+    sendJson(req, res, 200, { cadeau: null, ok: true });
+    return;
+  }
+
+  if ((subPath === '/expe/debut' || subPath === '/expe/fin') && req.method === 'POST') {
+    sendJson(req, res, 200, { ok: true, id: 'local_' + Date.now() });
     return;
   }
 
@@ -749,6 +839,31 @@ const server = http.createServer((req, res) => {
     const code = normalizeRoomCode(classMatch[1]);
     const top = leaderboardDb.rooms[code] || [];
     sendJson(req, res, 200, { top });
+    return;
+  }
+
+  // Co-op room discovery endpoints (used by coopNet-LnkqJZHc.js)
+  if (pathname === '/salons') {
+    const salons = [];
+    for (const [code, room] of rooms.entries()) {
+      if (code.startsWith('ARENE')) continue;
+      const host = room.clients.get(room.hote);
+      salons.push({
+        code,
+        n: room.clients.size,
+        max: maxClientsForRoom(code),
+        hote: host ? host.nom : '',
+      });
+    }
+    sendJson(req, res, 200, { salons });
+    return;
+  }
+
+  const existeMatch = pathname.match(/^\/existe\/([^/]+)$/);
+  if (existeMatch) {
+    const code = normalizeRoomCode(decodeURIComponent(existeMatch[1]));
+    const room = rooms.get(code);
+    sendJson(req, res, 200, { existe: !!room, n: room ? room.clients.size : 0 });
     return;
   }
 

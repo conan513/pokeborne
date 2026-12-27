@@ -34,6 +34,26 @@ A szerver a `0.0.0.0:8080` címen figyel, és induláskor kiírja a helyi LAN IP
 - A beépített `/account` API helyben helyettesíti az `account.pokeborne.fun` szervert (adatok: `data/accounts.json`). Bejelentkezéskor bármilyen email megadható, és a konzolra kiírt / tetszőleges 6 számjegyű kód elfogadásra kerül.
 - A telemetria (`/telemetry/*`) helyben `204 No Content`-tel válaszol, hogy ne legyenek hálózati hibák a konzolban.
 
+## Soulslike irányítás & combat impact mod
+
+A `mod/` mappában lévő mod átalakítja az irányítást és felerősíti az ütések / kapott sebzések érzetét:
+
+- **Irányítási profilok** (`F9` vagy a bal alsó `SOULS · F9` gomb):
+  - **Soulslike** (alapértelmezett):
+    - Billentyűzet/Egér: `Space` = Roulade / nyomva tartva Sprint (Expedition módban is!), `LMB` = könnyű ütés, `RMB` vagy `Shift + LMB` = erős / töltött ütés, `Shift` = Block/Parry, `Q`/`E` = Skill 1/2 (CT1/CT2), `Middle Click`/`Tab` = Lock-on, `F` = Kivégzés/Interakció, `R` = Gyógyítás, `C`/`Ctrl` = Ugrás.
+    - Gamepad (Elden Ring / Dark Souls): `RB`/`R1` könnyű, `RT`/`R2` erős, `LB`/`L1` block/parry, `LT`/`L2` CT1, `B`/`Circle` roulade/sprint, `A`/`Cross` ugrás, `X`/`Square` gyógyítás, `Y`/`Triangle` exec/interakció, `D-pad ↑` CT2, `R3` lock-on, `L3` sprint.
+  - **Sekiro-stílus**: `RMB` = Parry/Block, `LMB` = könnyű, `F` = erős, `Space` = kitérés/roulade, `Shift` = sprint.
+  - **Eredeti**: visszaállítja a játék alap kiosztását.
+- **Input Buffer (alap 240 ms)**: hitstop vagy hurt közben lenyomott roulade/ütés/parry/gyógyítás nem veszik el.
+- **Impact & Game Feel**: skálázott hitstop (ütés-fagyasztás), kamera rázkódás + FOV lökés + finom dőlés (Dutch tilt), impact frame villanás (kill/exec/parry/brutális találat), radial impact gyűrű, irányított vörös fájdalom-vignette, chromatic aberration + desaturation shock nagy kapott ütéseknél, alacsony HP szívverés (<30% HP), mélyített SFX rétegezés, felerősített sebzésszámok és asztali gamepad rezgés.
+
+Alkalmazás / visszaállítás:
+
+```powershell
+npm run mod:apply
+npm run mod:revert
+```
+
 ## Mappaszerkezet
 
 - `server.js` — Függőségmentes HTTP + Range + RFC 6455 WebSocket + Account + Telemetry szerver

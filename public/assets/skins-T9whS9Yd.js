@@ -1,0 +1,1 @@
+export{r as appliquerSkin}from"./skins-C2q9aIhy.js";

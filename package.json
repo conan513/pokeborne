@@ -6,7 +6,9 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "start:cache": "node server.js --proxy-missing"
+    "start:cache": "node server.js --proxy-missing",
+    "mod:apply": "node mod/apply-mod.js",
+    "mod:revert": "node mod/apply-mod.js --revert"
   },
   "engines": {
     "node": ">=18"

@@ -1,0 +1,1 @@
+export{m as accelererCombo}from"./forgelinaMoveset-_bmYhior.js";

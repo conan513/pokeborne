@@ -1,0 +1,1 @@
+import{o as e}from"./compte-CMQLtlUd.js";import{Pt as t}from"./mobs-CSkD45_y.js";import{n,t as r}from"./puits--3JKGWcW.js";async function i(){try{t.pseudo=e()?.pseudo||``}catch{}n.on=!0,document.body.classList.add(`mode-rush`),await r()}export{i as start};

@@ -1,0 +1,1 @@
+import{a as e}from"./url-zDqMDfmh.js";import{p as t}from"./regles-CW0ev-zI.js";function n(n=Date.now()){let r=864e5,i=Math.floor(n/r)*r+t.debut*36e5,a=i+t.duree*36e5,o=n>=i&&n<a,s=new URLSearchParams(e()).get(`showtime`),c=s==null?o:s!==`0`,l=n<a?i:i+r;return{live:c,debut:l,fin:l+t.duree*36e5,reste:Math.max(0,c?o?a-n:10033e3:(n<i?i:i+r)-n)}}export{n as t};

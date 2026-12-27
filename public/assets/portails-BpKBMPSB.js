@@ -1,0 +1,1 @@
+export{I as nouvellePartie}from"./portails-BPl4DyXn.js";

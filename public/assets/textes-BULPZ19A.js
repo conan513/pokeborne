@@ -1,0 +1,1 @@
+import{s as e}from"./i18n-mdEK2FRc.js";var t=e,n=(e,n)=>t(e,n);export{n as t};
