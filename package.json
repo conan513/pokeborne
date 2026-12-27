@@ -1,0 +1,14 @@
+{
+  "name": "pokeborne-offline",
+  "version": "1.0.42-patch.76",
+  "private": true,
+  "description": "Local offline & LAN co-op server for Pokeborne",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "start:cache": "node server.js --proxy-missing"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,0 +1,40 @@
+# Runtime data (accounts, leaderboards, local saves)
+data/
+
+# Downloaded proprietary game client & binary assets (~322 MB)
+# Kept out of Git to avoid bloating the repo with third-party binaries.
+public/
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Temporary & log files
+*.log
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+
+# OS files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+._*
+
+# IDE / editor files
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
