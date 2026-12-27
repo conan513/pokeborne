@@ -1388,6 +1388,13 @@
     if (Array.isArray(execKeys) && execKeys.some(Boolean)) return execKeys.includes(code);
     return code === 'KeyF';
   };
+  window.__pbInteractKeyLabel = () => {
+    if (cfg.preset === 'original') return 'E';
+    const execKeys = window.__controles?.CTRL?.kb?.exec;
+    const first = Array.isArray(execKeys) ? execKeys.find(Boolean) : '';
+    if (!first) return 'F';
+    return first.replace(/^(Key|Digit)/, '');
+  };
 
   // --- Expedition Space = Roll / Key Override + Shift + LMB = Heavy Attack ---
   let shiftHeavyActive = false;

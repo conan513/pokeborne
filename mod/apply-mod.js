@@ -130,15 +130,20 @@ patchFile(
     .replace(grenGuardNew, grenGuardOld)
 );
 
-// 6. Follow exec keybinding (F in Soulslike preset) for hardcoded KeyE world interactions
+// 6. Follow exec keybinding (F in Soulslike preset) for hardcoded KeyE world interactions & prompt keycaps
 const isInt = '(window.__pbIsInteractKey?window.__pbIsInteractKey(e.code):e.code===`KeyE`)';
 const notInt = '!(window.__pbIsInteractKey?window.__pbIsInteractKey(e.code):e.code===`KeyE`)';
+const intLbl = '${window.__pbInteractKeyLabel?.()||`F`}';
 
 patchFile(
   path.join(ASSETS_DIR, 'atelier-Bi9NnHgl.js'),
   '/*PB_SOULS_INT*/',
-  (txt) => txt.replace('e.code===`KeyE`&&Yo()', `/*PB_SOULS_INT*/${isInt}&&Yo()`),
-  (txt) => txt.replace(`/*PB_SOULS_INT*/${isInt}&&Yo()`, 'e.code===`KeyE`&&Yo()')
+  (txt) => txt
+    .replace('e.code===`KeyE`&&Yo()', `/*PB_SOULS_INT*/${isInt}&&Yo()`)
+    .replace('color:#f1c66a">E</b>${qo(e)}', `color:#f1c66a">${intLbl}</b>\${qo(e)}`),
+  (txt) => txt
+    .replace(`/*PB_SOULS_INT*/${isInt}&&Yo()`, 'e.code===`KeyE`&&Yo()')
+    .replace(`color:#f1c66a">${intLbl}</b>\${qo(e)}`, 'color:#f1c66a">E</b>${qo(e)}')
 );
 
 patchFile(
@@ -160,10 +165,14 @@ patchFile(
   '/*PB_SOULS_INT*/',
   (txt) => txt
     .replace('e.code===`KeyE`&&!e.repeat&&k.on&&jd&&ff()', `/*PB_SOULS_INT*/${isInt}&&!e.repeat&&k.on&&jd&&ff()`)
-    .replace('e.code===`KeyE`&&!e.repeat&&Lm()', `/*PB_SOULS_INT*/${isInt}&&!e.repeat&&Lm()`),
+    .replace('e.code===`KeyE`&&!e.repeat&&Lm()', `/*PB_SOULS_INT*/${isInt}&&!e.repeat&&Lm()`)
+    .replace('if(!Q.vue){e.code===`KeyE`&&cw()&&lw()', `if(!Q.vue){${isInt}&&cw()&&lw()`)
+    .replace('yw(`kkKbdTirer`).innerHTML=a?m(h()):`E`', 'yw(`kkKbdTirer`).innerHTML=a?m(h()):(window.__pbInteractKeyLabel?.()||`F`)'),
   (txt) => txt
     .replace(`/*PB_SOULS_INT*/${isInt}&&!e.repeat&&k.on&&jd&&ff()`, 'e.code===`KeyE`&&!e.repeat&&k.on&&jd&&ff()')
     .replace(`/*PB_SOULS_INT*/${isInt}&&!e.repeat&&Lm()`, 'e.code===`KeyE`&&!e.repeat&&Lm()')
+    .replace(`if(!Q.vue){${isInt}&&cw()&&lw()`, 'if(!Q.vue){e.code===`KeyE`&&cw()&&lw()')
+    .replace('yw(`kkKbdTirer`).innerHTML=a?m(h()):(window.__pbInteractKeyLabel?.()||`F`)', 'yw(`kkKbdTirer`).innerHTML=a?m(h()):`E`')
 );
 
 patchFile(
@@ -171,10 +180,12 @@ patchFile(
   '/*PB_SOULS_INT*/',
   (txt) => txt
     .replace('if(e.code!==`KeyE`||e.repeat||!qc.g', `/*PB_SOULS_INT*/if(${notInt}||e.repeat||!qc.g`)
-    .replace('if(e.code!==`KeyE`||e.repeat||!VG.g', `/*PB_SOULS_INT*/if(${notInt}||e.repeat||!VG.g`),
+    .replace('if(e.code!==`KeyE`||e.repeat||!VG.g', `/*PB_SOULS_INT*/if(${notInt}||e.repeat||!VG.g`)
+    .replace('`<span class="kc">E</span>`', `\`<span class="kc">${intLbl}</span>\``),
   (txt) => txt
     .replace(`/*PB_SOULS_INT*/if(${notInt}||e.repeat||!qc.g`, 'if(e.code!==`KeyE`||e.repeat||!qc.g')
     .replace(`/*PB_SOULS_INT*/if(${notInt}||e.repeat||!VG.g`, 'if(e.code!==`KeyE`||e.repeat||!VG.g')
+    .replace(`\`<span class="kc">${intLbl}</span>\``, '`<span class="kc">E</span>`')
 );
 
 // 7. Replace email+code login modal with simple local username+password auth & strip Patch.gg UI
