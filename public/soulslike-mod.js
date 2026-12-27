@@ -1451,6 +1451,21 @@
     return false;
   };
 
+  const isTypingTarget = (el) => {
+    if (!el || !el.tagName) return false;
+    const tag = el.tagName;
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!el.isContentEditable;
+  };
+  const isGameplayActive = () => {
+    const st = window.__pbState;
+    return !!(
+      st &&
+      !st.S?.menu &&
+      !document.body.classList.contains('home') &&
+      !panel?.classList?.contains('open')
+    );
+  };
+
   let shiftHeld = false;
   const physical = new Set(); // tracks currently held IN keys from KB/mouse
   addEventListener('keydown', (e) => {
@@ -1460,6 +1475,28 @@
       togglePanel();
       return;
     }
+
+    // Block browser shortcuts while actively playing (keep F11, F12, Ctrl+Shift+I/J/C for fullscreen/devtools)
+    if (isGameplayActive() && !isTypingTarget(e.target)) {
+      const code = e.code;
+      const isDevtools = code === 'F12' || (e.ctrlKey && e.shiftKey && /^(KeyI|KeyJ|KeyC)$/.test(code));
+      const isFullscreen = code === 'F11';
+      if (!isDevtools && !isFullscreen) {
+        if (
+          e.ctrlKey ||
+          code === 'Tab' ||
+          code === 'Space' ||
+          code === 'AltLeft' ||
+          code === 'AltRight' ||
+          /^F(1|3|6|7|10)$/.test(code) ||
+          (e.altKey && code !== 'F4')
+        ) {
+          // Cancel browser default WITHOUT stopping propagation so the game still receives the key
+          e.preventDefault();
+        }
+      }
+    }
+
     const ctrlApi = window.__controles;
     if (!ctrlApi) return;
     const acts = ctrlApi.actionsDe(e.code) || [];
@@ -1469,6 +1506,45 @@
       if (cfg.bufferMs > 0 && !e.repeat) mapAndBuffer(a);
     }
   }, true);
+
+  // Block Ctrl+wheel zoom during gameplay
+  addEventListener('wheel', (e) => {
+    if (e.ctrlKey && isGameplayActive()) {
+      e.preventDefault();
+    }
+  }, { capture: true, passive: false });
+
+  // Block middle-click autoscroll icon during gameplay (lock-on uses Mouse1!)
+  addEventListener('auxclick', (e) => {
+    if (e.button === 1 && isGameplayActive() && !isTypingTarget(e.target)) {
+      e.preventDefault();
+    }
+  }, true);
+
+  // Guard against accidental Ctrl+W / Ctrl+R tab close/reload while jumping (Ctrl) + moving (W/R)
+  addEventListener('beforeunload', (e) => {
+    if (isGameplayActive()) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
+
+  // Chromium Keyboard Lock API: in fullscreen, even Ctrl+W / Ctrl+T / Ctrl+N / Ctrl+Tab are captured for the game
+  const LOCK_KEYS = [
+    'ControlLeft', 'ControlRight', 'AltLeft', 'AltRight',
+    'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'KeyF', 'KeyR', 'KeyC', 'KeyT', 'KeyN',
+    'Tab', 'Space',
+  ];
+  const syncKeyboardLock = () => {
+    if (!navigator.keyboard?.lock) return;
+    if (document.fullscreenElement) {
+      navigator.keyboard.lock(LOCK_KEYS).catch(() => {});
+    } else {
+      try { navigator.keyboard.unlock(); } catch {}
+    }
+  };
+  document.addEventListener('fullscreenchange', syncKeyboardLock);
+  syncKeyboardLock();
 
   addEventListener('keyup', (e) => {
     if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
@@ -1483,6 +1559,9 @@
   }, true);
 
   addEventListener('mousedown', (e) => {
+    if (e.button === 1 && isGameplayActive() && !isTypingTarget(e.target)) {
+      e.preventDefault();
+    }
     if (e.button === 0 && e.shiftKey) shiftHeld = true;
     const ctrlApi = window.__controles;
     if (!ctrlApi) return;
