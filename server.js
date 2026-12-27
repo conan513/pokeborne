@@ -278,16 +278,6 @@ async function handleAccountApi(req, res, subPath) {
     return;
   }
 
-  if ((subPath === '/google' || subPath === '/patch') && req.method === 'POST') {
-    sendJson(req, res, 400, { erreur: 'hors_ligne' });
-    return;
-  }
-
-  if (subPath === '/patch/lier' && req.method === 'POST') {
-    sendJson(req, res, 400, { erreur: 'hors_ligne' });
-    return;
-  }
-
   if (subPath === '/deconnexion' && req.method === 'POST') {
     const auth = authUser(req);
     if (auth) {
@@ -466,13 +456,46 @@ class WsClient {
 }
 
 // --- Co-op & Gauntlet Rooms (replaces salon.pokeborne.fun & pokeborne-gauntlet worker) ---
-const rooms = new Map(); // code -> { nextId, hote, clients: Map<id, WsClient> }
+const rooms = new Map(); // code -> { nextId, hote, proto, clients, expe, cleanupTimer }
+
+const EXPE_VERSION = 'expe-2';
+const EXPE_GRACE_MS = 45000; // keep room alive during page reload from lobby -> expedition
+
+function createExpeState() {
+  return {
+    phase: 'salon', // 'salon' | 'vote' | 'sceau' | 'jeu' | 'fin'
+    public: false,
+    version: EXPE_VERSION,
+    faille: 'desert',
+    graine: 0,
+    etage: 1,
+    finVote: 0,
+    finAuto: 0,
+    joueurs: new Map(), // id -> { id, nom, hero, skin, v, langue, pret, co, etat, salle, jeton, fin, releves, tombe }
+    votes: new Map(),   // id -> faille
+    tient: new Set(),   // ids holding seal
+    salles: new Map(),  // salle -> { s, auto, v, videe, boss }
+    fin: null,
+    autoTimer: null,
+  };
+}
 
 function getOrCreateRoom(code) {
   let room = rooms.get(code);
   if (!room) {
-    room = { nextId: 1, hote: 0, clients: new Map() };
+    room = {
+      nextId: 1,
+      hote: 0,
+      proto: '',
+      clients: new Map(),
+      expe: null,
+      cleanupTimer: null,
+    };
     rooms.set(code, room);
+  }
+  if (room.cleanupTimer) {
+    clearTimeout(room.cleanupTimer);
+    room.cleanupTimer = null;
   }
   return room;
 }
@@ -491,6 +514,303 @@ function normalizeRoomCode(raw) {
 function broadcast(room, msg, excludeId = 0) {
   for (const client of room.clients.values()) {
     if (client.id !== excludeId) client.sendJson(msg);
+  }
+}
+
+function pubPlayer(j) {
+  return {
+    id: j.id,
+    nom: j.nom,
+    hero: j.hero || '',
+    skin: j.skin || '',
+    langue: j.langue || 'en',
+    pret: !!j.pret,
+    co: !!j.co,
+    etat: j.etat || 'debout',
+    salle: j.salle ?? null,
+    fin: j.fin || 0,
+    releves: j.releves || 0,
+    tombe: j.tombe || 0,
+  };
+}
+
+function connectedPlayers(room) {
+  if (!room.expe) return [];
+  return [...room.expe.joueurs.values()].filter((j) => j.co);
+}
+
+function ensureExpeHost(room) {
+  const ex = room.expe;
+  if (!ex) return;
+  const cur = ex.joueurs.get(room.hote);
+  if (cur && cur.co) return;
+  const next = connectedPlayers(room).sort((a, b) => a.id - b.id)[0];
+  room.hote = next ? next.id : 0;
+}
+
+function buildExpeSnapshot(room, now = Date.now()) {
+  const ex = room.expe;
+  return {
+    t: 'xE',
+    phase: ex.phase,
+    hote: room.hote,
+    public: !!ex.public,
+    version: ex.version,
+    faille: ex.faille || '',
+    graine: ex.graine || 0,
+    etage: ex.etage || 1,
+    finVote: ex.finVote || 0,
+    finAuto: ex.finAuto || 0,
+    fin: ex.fin || null,
+    votes: Object.fromEntries([...ex.votes.entries()]),
+    joueurs: [...ex.joueurs.values()].map(pubPlayer),
+    salles: [...ex.salles.values()],
+    sv: now,
+  };
+}
+
+function clearExpeAutoTimer(ex) {
+  if (ex.autoTimer) {
+    clearTimeout(ex.autoTimer);
+    ex.autoTimer = null;
+  }
+}
+
+function startExpeVote(room, code) {
+  const ex = room.expe;
+  if (!ex || ex.phase !== 'salon') return;
+  const now = Date.now();
+  clearExpeAutoTimer(ex);
+  ex.finAuto = 0;
+  ex.phase = 'vote';
+  ex.finVote = now + 30000;
+  ex.votes.clear();
+  ex.tient.clear();
+  console.log(`[expe:${code}] -> vote phase (players: ${connectedPlayers(room).length})`);
+  broadcast(room, { t: 'xO', fin: ex.finVote, sv: now });
+}
+
+function startExpeSeal(room, code, faille = 'desert') {
+  const ex = room.expe;
+  if (!ex) return;
+  const now = Date.now();
+  ex.phase = 'sceau';
+  ex.faille = faille || 'desert';
+  ex.tient.clear();
+  console.log(`[expe:${code}] -> seal phase (faille: ${ex.faille})`);
+  broadcast(room, { t: 'xF', faille: ex.faille, sv: now });
+}
+
+function launchExpeGame(room, code) {
+  const ex = room.expe;
+  if (!ex) return;
+  const now = Date.now();
+  clearExpeAutoTimer(ex);
+  ex.finAuto = 0;
+  ex.phase = 'jeu';
+  ex.graine = Math.floor(Math.random() * 1679615) + 1;
+  ex.etage = 1;
+  ex.salles.clear();
+  ex.tient.clear();
+  ex.fin = null;
+  for (const j of ex.joueurs.values()) {
+    j.salle = null;
+    j.etat = 'debout';
+    j.pret = false;
+  }
+  console.log(`[expe:${code}] -> GAME LAUNCH (seed=${ex.graine}, faille=${ex.faille})`);
+  broadcast(room, {
+    t: 'xG',
+    graine: ex.graine,
+    faille: ex.faille || 'desert',
+    etage: ex.etage,
+    joueurs: [...ex.joueurs.values()].map(pubPlayer),
+    sv: now,
+  });
+}
+
+function updateExpeAutoStart(room, code) {
+  const ex = room.expe;
+  if (!ex || ex.phase !== 'salon') return;
+  const active = connectedPlayers(room);
+  const readyCount = active.filter((j) => j.pret).length;
+  const now = Date.now();
+
+  if (active.length >= 2 && readyCount === active.length) {
+    startExpeVote(room, code);
+    return;
+  }
+  if (active.length >= 2 && readyCount >= 1) {
+    if (!ex.finAuto) {
+      ex.finAuto = now + 15000;
+      broadcast(room, { t: 'xauto', fin: ex.finAuto, sv: now });
+      clearExpeAutoTimer(ex);
+      ex.autoTimer = setTimeout(() => {
+        ex.autoTimer = null;
+        if (ex.phase === 'salon' && connectedPlayers(room).length >= 2) {
+          startExpeVote(room, code);
+        }
+      }, 15000);
+    }
+  } else if (ex.finAuto) {
+    ex.finAuto = 0;
+    clearExpeAutoTimer(ex);
+    broadcast(room, { t: 'xauto', fin: 0, sv: now });
+  }
+}
+
+function handleExpeMessage(room, code, client, msg, now) {
+  const ex = room.expe;
+  if (!ex) return false;
+
+  // Acknowledge reliable messages (with sequence number n)
+  if (typeof msg.n === 'number') {
+    client.sendJson({ t: 'xok', n: msg.n, sv: now });
+  }
+
+  const j = ex.joueurs.get(client.id);
+  if (!j) return true;
+
+  switch (msg.t) {
+    case 'xH': {
+      if (msg.hero) j.hero = String(msg.hero).slice(0, 32);
+      if (typeof msg.skin === 'string') j.skin = msg.skin.slice(0, 32);
+      if (msg.langue) j.langue = String(msg.langue).slice(0, 8);
+      if (msg.v) j.v = String(msg.v).slice(0, 16);
+      j.co = true;
+      ensureExpeHost(room);
+      broadcast(room, { t: 'xJ', j: pubPlayer(j), hote: room.hote, sv: now });
+      client.sendJson(buildExpeSnapshot(room, now));
+      return true;
+    }
+    case 'xpub': {
+      if (client.id === room.hote) {
+        ex.public = !!msg.ok;
+        console.log(`[expe:${code}] public=${ex.public}`);
+        broadcast(room, { t: 'xpub', ok: ex.public, sv: now });
+      }
+      return true;
+    }
+    case 'xY': {
+      j.pret = !!msg.ok;
+      broadcast(room, { t: 'xJ', j: pubPlayer(j), hote: room.hote, sv: now });
+      updateExpeAutoStart(room, code);
+      return true;
+    }
+    case 'xL': {
+      if (ex.phase === 'salon' && client.id === room.hote) {
+        startExpeVote(room, code);
+      }
+      return true;
+    }
+    case 'xV': {
+      const faille = String(msg.faille || 'desert');
+      ex.votes.set(client.id, faille);
+      broadcast(room, { t: 'xv', id: client.id, faille, sv: now });
+      const active = connectedPlayers(room);
+      if (ex.phase === 'vote' && active.length > 0 && active.every((p) => ex.votes.has(p.id))) {
+        startExpeSeal(room, code, faille);
+      }
+      return true;
+    }
+    case 'xS': {
+      if (msg.ok) ex.tient.add(client.id);
+      else ex.tient.delete(client.id);
+      broadcast(room, { t: 'xs', tient: [...ex.tient], sv: now });
+      const active = connectedPlayers(room);
+      if (ex.phase === 'sceau' && active.length > 0 && active.every((p) => ex.tient.has(p.id))) {
+        launchExpeGame(room, code);
+      }
+      return true;
+    }
+    case 'xRe': {
+      clearExpeAutoTimer(ex);
+      ex.phase = 'salon';
+      ex.finAuto = 0;
+      ex.finVote = 0;
+      ex.votes.clear();
+      ex.tient.clear();
+      ex.salles.clear();
+      ex.fin = null;
+      for (const p of ex.joueurs.values()) {
+        p.pret = false;
+        p.etat = 'debout';
+        p.salle = null;
+      }
+      broadcast(room, buildExpeSnapshot(room, now));
+      return true;
+    }
+    case 'xP': {
+      const salle = String(msg.salle ?? '');
+      j.salle = salle;
+      let st = ex.salles.get(salle);
+      if (!st) {
+        st = { s: salle, auto: j.id, v: 1, videe: false, boss: false };
+        ex.salles.set(salle, st);
+      } else {
+        const autoP = ex.joueurs.get(st.auto);
+        if (!autoP || !autoP.co || autoP.salle !== salle) {
+          st.auto = j.id;
+          st.v = (st.v || 0) + 1;
+        }
+      }
+      broadcast(room, {
+        t: 'xA',
+        salle,
+        auto: st.auto,
+        v: st.v,
+        videe: st.videe,
+        boss: st.boss,
+        arrive: j.id,
+        sv: now,
+      });
+      broadcast(room, { t: 'xM', id: j.id, salle, sv: now }, client.id);
+      return true;
+    }
+    case 'xc': {
+      const salle = String(msg.salle ?? '');
+      let st = ex.salles.get(salle);
+      if (!st) {
+        st = { s: salle, auto: j.id, v: 1, videe: false, boss: false };
+        ex.salles.set(salle, st);
+      }
+      if (msg.quoi === 'videe') st.videe = true;
+      else st.boss = true;
+      broadcast(room, { t: 'xC', salle, quoi: msg.quoi, sv: now });
+      return true;
+    }
+    case 'xk': {
+      j.etat = 'terre';
+      j.fin = now + 30000;
+      broadcast(room, { t: 'xK', id: client.id, fin: j.fin, sv: now });
+      const active = connectedPlayers(room);
+      if (active.length > 0 && active.every((p) => p.etat === 'terre')) {
+        ex.phase = 'fin';
+        ex.fin = { cause: 'ko' };
+        broadcast(room, { t: 'xZ', cause: 'ko', sv: now });
+      }
+      return true;
+    }
+    case 'xr': {
+      if (msg.fin && msg.cible) {
+        const target = ex.joueurs.get(Number(msg.cible));
+        if (target) {
+          target.etat = 'debout';
+          target.releves = (target.releves || 0) + 1;
+          broadcast(room, { t: 'xU', id: target.id, sv: now });
+        }
+      }
+      const out = { ...msg, de: client.id, sv: now };
+      if (msg.pour) {
+        const target = room.clients.get(Number(msg.pour));
+        if (target) target.sendJson(out);
+      } else {
+        broadcast(room, out, client.id);
+      }
+      return true;
+    }
+    default:
+      return false; // let normal relay forward xa, xb, xd, xf, xg, xm, xp, xt, xB, etc.
   }
 }
 
@@ -520,22 +840,37 @@ function attachWsClient(req, socket, head) {
   const code = normalizeRoomCode(decodeURIComponent(match[1]));
   const nom = String(url.searchParams.get('nom') || 'Dresseur').slice(0, 16);
   const jeton = String(url.searchParams.get('jeton') || '').slice(0, 64);
-  const proto = Number(url.searchParams.get('proto') || 0) | 0;
+  const rawProto = url.searchParams.get('proto') || '0';
+  const isExpe = rawProto === 'expe';
+  const proto = isExpe ? 'expe' : (Number(rawProto) | 0);
 
   const room = getOrCreateRoom(code);
+  if (isExpe && !room.expe) {
+    room.expe = createExpeState();
+    room.proto = 'expe';
+  }
 
   // If the same session token reconnects, close the stale socket cleanly first
+  let restoredPlayer = null;
   if (jeton) {
     for (const existing of room.clients.values()) {
       if (existing.jeton === jeton) {
-        removeClient(room, code, existing);
+        removeClient(room, code, existing, true);
         existing.close(4002, 'replaced');
+      }
+    }
+    if (isExpe && room.expe) {
+      for (const p of room.expe.joueurs.values()) {
+        if (p.jeton === jeton) {
+          restoredPlayer = p;
+          break;
+        }
       }
     }
   }
 
   const limit = maxClientsForRoom(code);
-  if (room.clients.size >= limit) {
+  if (!restoredPlayer && room.clients.size >= limit) {
     const temp = new WsClient(socket, code, nom, jeton, proto);
     temp.sendJson({ t: 'plein', sv: Date.now() });
     temp.close(4002, 'plein');
@@ -543,10 +878,38 @@ function attachWsClient(req, socket, head) {
   }
 
   const client = new WsClient(socket, code, nom, jeton, proto);
-  client.id = room.nextId++;
+  client.id = restoredPlayer ? restoredPlayer.id : room.nextId++;
   room.clients.set(client.id, client);
   if (!room.hote || !room.clients.has(room.hote)) {
     room.hote = client.id;
+  }
+
+  const now = Date.now();
+  let expePlayer = null;
+  if (isExpe && room.expe) {
+    if (restoredPlayer) {
+      expePlayer = restoredPlayer;
+      expePlayer.co = true;
+      expePlayer.nom = nom;
+    } else {
+      expePlayer = {
+        id: client.id,
+        nom,
+        hero: '',
+        skin: '',
+        langue: 'en',
+        pret: false,
+        co: true,
+        etat: 'debout',
+        salle: null,
+        jeton,
+        fin: 0,
+        releves: 0,
+        tombe: 0,
+      };
+      room.expe.joueurs.set(client.id, expePlayer);
+    }
+    ensureExpeHost(room);
   }
 
   const pairs = [];
@@ -556,7 +919,11 @@ function attachWsClient(req, socket, head) {
     }
   }
 
-  console.log(`[salon:${code}] + #${client.id} "${client.nom}" (players: ${room.clients.size}, hote: #${room.hote})`);
+  console.log(
+    `[salon:${code}${isExpe ? '/expe' : ''}] + #${client.id} "${client.nom}"` +
+      (restoredPlayer ? ' (reconnected)' : '') +
+      ` (players: ${room.clients.size}, hote: #${room.hote})`
+  );
 
   client.sendJson({
     t: 'bienvenue',
@@ -564,12 +931,18 @@ function attachWsClient(req, socket, head) {
     hote: room.hote,
     pairs,
     proto,
-    sv: Date.now(),
+    sv: now,
   });
+
+  if (isExpe && room.expe) {
+    client.sendJson(buildExpeSnapshot(room, now));
+    broadcast(room, { t: 'xJ', j: pubPlayer(expePlayer), hote: room.hote, sv: now }, client.id);
+    updateExpeAutoStart(room, code);
+  }
 
   broadcast(
     room,
-    { t: 'arrive', id: client.id, nom: client.nom, hote: room.hote, sv: Date.now() },
+    { t: 'arrive', id: client.id, nom: client.nom, hote: room.hote, sv: now },
     client.id
   );
 
@@ -581,12 +954,15 @@ function attachWsClient(req, socket, head) {
       return;
     }
     if (!msg || typeof msg !== 'object') return;
-    const now = Date.now();
+    const tNow = Date.now();
     if (msg.t === 'ping') {
-      client.sendJson({ t: 'pong', sv: now });
+      client.sendJson({ t: 'pong', sv: tNow });
       return;
     }
-    const out = { ...msg, de: client.id, sv: now };
+    if (isExpe && room.expe && handleExpeMessage(room, code, client, msg, tNow)) {
+      return;
+    }
+    const out = { ...msg, de: client.id, sv: tNow };
     if (msg.pour) {
       const target = room.clients.get(Number(msg.pour));
       if (target) target.sendJson(out);
@@ -687,27 +1063,63 @@ function attachWsClient(req, socket, head) {
   socket.on('error', cleanup);
 }
 
-function removeClient(room, code, client) {
+function removeClient(room, code, client, replacing = false) {
   if (!room.clients.has(client.id)) return;
   room.clients.delete(client.id);
+  const now = Date.now();
   const oldHote = room.hote;
-  if (room.hote === client.id) {
+
+  if (room.expe) {
+    const j = room.expe.joueurs.get(client.id);
+    if (j) {
+      if (replacing) {
+        j.co = false;
+      } else if (room.expe.phase === 'salon') {
+        room.expe.joueurs.delete(client.id);
+        room.expe.votes.delete(client.id);
+        room.expe.tient.delete(client.id);
+      } else {
+        j.co = false;
+      }
+    }
+    ensureExpeHost(room);
+    if (!replacing) {
+      broadcast(room, { t: 'xQ', id: client.id, hote: room.hote, sv: now });
+      updateExpeAutoStart(room, code);
+    }
+  } else if (room.hote === client.id) {
     const next = room.clients.keys().next();
     room.hote = next.done ? 0 : next.value;
   }
+
   console.log(
     `[salon:${code}] - #${client.id} "${client.nom}" (players: ${room.clients.size}` +
       (oldHote !== room.hote && room.hote ? `, new hote: #${room.hote}` : '') +
       ')'
   );
-  broadcast(room, {
-    t: 'part',
-    id: client.id,
-    hote: room.hote,
-    sv: Date.now(),
-  });
+  if (!replacing) {
+    broadcast(room, {
+      t: 'part',
+      id: client.id,
+      hote: room.hote,
+      sv: now,
+    });
+  }
+
   if (room.clients.size === 0) {
-    rooms.delete(code);
+    if (room.expe && room.expe.phase !== 'salon') {
+      // Keep room state alive briefly so page reloads (lobby -> expedition) reconnect cleanly
+      if (room.cleanupTimer) clearTimeout(room.cleanupTimer);
+      room.cleanupTimer = setTimeout(() => {
+        if (room.clients.size === 0) {
+          clearExpeAutoTimer(room.expe);
+          rooms.delete(code);
+        }
+      }, EXPE_GRACE_MS);
+    } else {
+      if (room.expe) clearExpeAutoTimer(room.expe);
+      rooms.delete(code);
+    }
   }
 }
 
@@ -721,16 +1133,14 @@ function serveFile(req, res, filePath) {
     }
     const ext = path.extname(filePath).toLowerCase();
     const contentType = MIME[ext] || 'application/octet-stream';
+    const isCode = ext === '.html' || ext === '.js' || ext === '.mjs' || ext === '.css' || ext === '.json';
     const headers = {
       'Content-Type': contentType,
       'Accept-Ranges': 'bytes',
       'Cross-Origin-Opener-Policy': 'same-origin',
       'Cross-Origin-Embedder-Policy': 'require-corp',
       'Cross-Origin-Resource-Policy': 'cross-origin',
-      'Cache-Control':
-        ext === '.html' || filePath.endsWith('sw.js')
-          ? 'no-cache'
-          : 'public, max-age=3600',
+      'Cache-Control': isCode ? 'no-store' : 'public, max-age=3600',
     };
 
     const range = req.headers.range;
@@ -842,17 +1252,22 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // Co-op room discovery endpoints (used by coopNet-LnkqJZHc.js)
+  // Co-op room discovery endpoints (used by coopNet-LnkqJZHc.js & coopExpe-CuDpbhec.js)
   if (pathname === '/salons') {
     const salons = [];
     for (const [code, room] of rooms.entries()) {
-      if (code.startsWith('ARENE')) continue;
-      const host = room.clients.get(room.hote);
+      if (code.startsWith('ARENE') || !room.expe) continue;
+      if (!room.expe.public || room.expe.phase !== 'salon') continue;
+      const active = connectedPlayers(room).sort((a, b) => a.id - b.id);
+      if (active.length === 0 || active.length >= 4) continue;
+      const host = room.expe.joueurs.get(room.hote) || active[0];
       salons.push({
         code,
-        n: room.clients.size,
-        max: maxClientsForRoom(code),
+        n: active.length,
+        max: 4,
         hote: host ? host.nom : '',
+        langue: host ? host.langue || 'en' : 'en',
+        heros: active.map((p) => p.hero || ''),
       });
     }
     sendJson(req, res, 200, { salons });

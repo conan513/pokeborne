@@ -1,7 +1,7 @@
 // Service worker de Pokeborne : rend le jeu installable et le garde jouable hors ligne une fois chargé.
 // Tout passe par le réseau d'abord (les sons et modèles changent souvent sous le même nom : jamais de vieille version),
 // et chaque réponse est gardée en cache pour servir de secours hors ligne.
-const V = 'pb-v4';
+const V = 'pb-v5';
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(V).then((c) => c.addAll(['./', './manifest.webmanifest', './icons/pb-icon-192.png']))); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== V).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {

@@ -96,8 +96,10 @@ const guardWalkOld = 'let r=`gw_`+h1[Q.sec],i=j$().mon.clips[r];';
 const guardWalkNew = 'let _cl=j$().mon.clips,r=`gw_`+h1[Q.sec],i=_cl[r];if(!i){let _fb=window.__pbPickGuardWalk?.(_cl,h1[Q.sec]);_fb&&(r=_fb,i=_cl[r])}/*PB_SOULS_GW*/';
 const grenBuildOld = 'let c=JH(r.mon.scene,e[t],e.sv_00100_run01_loop,i.course);c&&(e[c.name]=c)}catch';
 const grenBuildNew = 'let c=JH(r.mon.scene,e[t],e.sv_00100_run01_loop,i.course);c&&(e[c.name]=c);window.__pbBuildGreninjaGuardClips?.(r.mon.scene,e,Ye)/*PB_SOULS_GREN_BUILD*/}catch';
+const grenEntryOld = 'd.mode=`garde`,d.t=0,d.nom=`Garde`,d.loco=``,C(),m(CH(`Blocking`),{loop:!0,fondu:.1}),d.loco=`garde`;';
+const grenEntryNew = 'd.mode=`garde`,d.t=0,d.nom=`Garde`,d.loco=``,(()=>{let _lk=n.cibleVerrou?.();_lk&&(d.yaw=Math.atan2(_lk.x-d.x,_lk.z-d.z))})(),m(CH(`Blocking`),{loop:!0,fondu:.1}),d.loco=`garde`;/*PB_SOULS_GREN_ENTRY*/';
 const grenGuardOld = 'else if(d.mode===`garde`){d.t+=t,C(),d.paradeJ>0&&(d.paradeJ-=t,d.paradeJ<=0&&(m(CH(`Blocking`),{loop:!0,fondu:.1}),d.loco=`garde`));let e=p>.2?2.4*Math.min(1,p):0;d.vit+=(e-d.vit)*Math.min(1,t*sH.accel),d.vit>.2&&p>.2&&(d.x+=c.x/p*d.vit*t,d.z+=c.z/p*d.vit*t),';
-const grenGuardNew = 'else if(d.mode===`garde`){/*PB_SOULS_GREN_GW*/d.t+=t;let _gt=S?Math.atan2(S.x,S.z):(p>.2?Math.atan2(c.x,c.z):null);_gt!==null&&(d.yaw+=_(_gt-d.yaw)*Math.min(1,t*sH.virage*(S?1.15:.72)));d.paradeJ>0&&(d.paradeJ-=t);let e=p>.2?2.4*Math.min(1,p):0;d.vit+=(e-d.vit)*Math.min(1,t*sH.accel),d.vit>.2&&p>.2&&(d.x+=c.x/p*d.vit*t,d.z+=c.z/p*d.vit*t),!(d.paradeJ>0)&&(d.vit>.25&&p>.2?(()=>{let _cn=window.__pbPickGreninjaGuardClip?.(c.x/p,c.z/p,d.yaw,a)||TH;d.loco!==_cn&&(d.loco=_cn,m(_cn,{loop:!0,fondu:.22}));let _sp=Math.max(.5,u(_cn)||1.6);f&&(f.timeScale=Math.max(.65,Math.min(1.75,d.vit/_sp)));de(d.vit,t,_sp,_cn,`guard`)})():d.loco!==`garde`&&(m(CH(`Blocking`),{loop:!0,fondu:.18}),d.loco=`garde`)),';
+const grenGuardNew = 'else if(d.mode===`garde`){/*PB_SOULS_GREN_GW*/d.t+=t;{let _lk=n.cibleVerrou?.();_lk&&(d.yaw+=_(Math.atan2(_lk.x-d.x,_lk.z-d.z)-d.yaw)*Math.min(1,t*sH.virage*1.15))}d.paradeJ>0&&(d.paradeJ-=t);let e=p>.2?2.4*Math.min(1,p):0;d.vit+=(e-d.vit)*Math.min(1,t*sH.accel),d.vit>.2&&p>.2&&(d.x+=c.x/p*d.vit*t,d.z+=c.z/p*d.vit*t),!(d.paradeJ>0)&&(d.vit>.15&&p>.2?(()=>{let _cn=window.__pbPickGreninjaGuardClip?.(c.x/p,c.z/p,d.yaw,a)||TH;d.loco!==_cn&&(d.loco=_cn,m(_cn,{loop:!0,fondu:.18}));let _sp=Math.max(.5,u(_cn)||1.6);f&&(f.timeScale=Math.max(.85,Math.min(1.8,d.vit/_sp)));de(d.vit,t,_sp,_cn,`guard`)})():d.loco!==`garde`&&(m(CH(`Blocking`),{loop:!0,fondu:.18}),d.loco=`garde`)),';
 
 patchFile(
   path.join(ASSETS_DIR, 'mobs-CSkD45_y.js'),
@@ -110,6 +112,7 @@ patchFile(
     .replace(bossFlashOld, bossFlashNew)
     .replace(guardWalkOld, guardWalkNew)
     .replace(grenBuildOld, grenBuildNew)
+    .replace(grenEntryOld, grenEntryNew)
     .replace(grenGuardOld, grenGuardNew),
   (txt) => txt
     .replace(mobHitNew, mobHitOld)
@@ -119,6 +122,7 @@ patchFile(
     .replace(bossFlashNew, bossFlashOld)
     .replace(guardWalkNew, guardWalkOld)
     .replace(grenBuildNew, grenBuildOld)
+    .replace(grenEntryNew, grenEntryOld)
     .replace(grenGuardNew, grenGuardOld)
 );
 
@@ -169,14 +173,45 @@ patchFile(
     .replace(`/*PB_SOULS_INT*/if(${notInt}||e.repeat||!VG.g`, 'if(e.code!==`KeyE`||e.repeat||!VG.g')
 );
 
-// 7. Replace email+code login modal with simple local username+password auth
+// 7. Replace email+code login modal with simple local username+password auth & strip Patch.gg UI
 const authOld = 'function K(){G=``,W(_(`Ton compte`),';
 const authNew = 'function K(){/*PB_SOULS_AUTH*/if(window.__pbRenderLocalAuth?.(z,W,()=>U(),()=>Le(),De(),()=>Oe(()=>K()),V))return;G=``,W(_(`Ton compte`),';
+const connRowTarget = '<div class="cpt-id"><span>${_(`Connexion`)}</span><b>${[n.google&&`Google`,n.patch&&`patch`,n.email&&L(n.email)].filter(Boolean).join(` · `)}</b>${n.patch?n.email?``:`<button type="button" class="lien ajoutM">${_(`Ajouter un e-mail`)}</button>`:`<button type="button" class="lien lierP">${_(`Relier à patch`)}</button>`}</div>';
+const connRowNew = '<div class="cpt-id"><span>Helyi fiók</span><b>Felhasználónév + jelszó</b></div>';
+const patchRouteOld = 'n===`patch`?p()?Ne():q():';
+const patchRouteNew = 'n===`patch`?p()?X():K():';
+
 patchFile(
   path.join(ASSETS_DIR, 'compteUi-ElqubH2d.js'),
   '/*PB_SOULS_AUTH*/',
-  (txt) => txt.replace(authOld, authNew),
-  (txt) => txt.replace(authNew, authOld)
+  (txt) => txt
+    .replace(authOld, authNew)
+    .replace(connRowTarget, connRowNew)
+    .replace(patchRouteOld, patchRouteNew),
+  (txt) => txt
+    .replace(authNew, authOld)
+    .replace(connRowNew, connRowTarget)
+    .replace(patchRouteNew, patchRouteOld)
+);
+
+// 8. Disable Patch SDK completely in compte-CMQLtlUd.js
+const patchSdkOld = 'O=()=>window.patch||null';
+const patchSdkNew = '/*PB_SOULS_NOPATCH*/O=()=>null';
+patchFile(
+  path.join(ASSETS_DIR, 'compte-CMQLtlUd.js'),
+  '/*PB_SOULS_NOPATCH*/',
+  (txt) => txt.replace(patchSdkOld, patchSdkNew),
+  (txt) => txt.replace(patchSdkNew, patchSdkOld)
+);
+
+// 9. Point share URL in appli-CdZQY6Lq.js to local origin instead of patch.gg
+const shareUrlOld = 's=`https://patch.gg/games/dfazage/pokeborne`';
+const shareUrlNew = '/*PB_SOULS_LOCALURL*/s=(location.origin+location.pathname)';
+patchFile(
+  path.join(ASSETS_DIR, 'appli-CdZQY6Lq.js'),
+  '/*PB_SOULS_LOCALURL*/',
+  (txt) => txt.replace(shareUrlOld, shareUrlNew),
+  (txt) => txt.replace(shareUrlNew, shareUrlOld)
 );
 
 log(REVERT ? 'Mod reverted cleanly.' : 'Soulslike Controls & Combat Impact Mod applied!');

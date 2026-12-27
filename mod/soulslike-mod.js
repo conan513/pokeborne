@@ -514,6 +514,9 @@
     }
     #pbSoulsPanel .pbHint { font-size: 10px; color: #8c8578; margin-top: 8px; text-align: center; }
 
+    /* Hide all legacy Patch.gg / email-code account UI permanently */
+    .cpt-patch, .lierP, .ajoutM, .cpt-ou, .cpt-mail { display: none !important; }
+
     /* Simple local username/password auth styles inside #cpt */
     .pb-auth-tabs {
       display: flex; gap: 6px; margin: 8px 0 12px;
@@ -1077,6 +1080,15 @@
     tickInputBuffer(now);
   }
 
+  // On localhost, clear old SW caches so mod updates always show up immediately
+  try {
+    if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && navigator.serviceWorker) {
+      navigator.serviceWorker.getRegistrations().then((regs) => {
+        for (const r of regs) r.update().catch(() => {});
+      }).catch(() => {});
+    }
+  } catch {}
+
   // --- Soulslike Control Presets Application ---
   let originalSnapshot = null;
   function captureOriginalControls() {
@@ -1133,9 +1145,21 @@
   }
 
   // Build seamless 8-direction Greninja GuardWalk clips:
-  // Upper body (spine_01+ excluding feeler scarf) held in mt_db_Blocking pose,
-  // Lower body (hips, waist, legs, feet, scarf) taken verbatim from mt_db_Walk_<dir>_Root.
+  // Upper body (spine_01+ excluding feeler scarf sway) locked to mt_db_Blocking WORLD orientation
+  // by counter-rotating spine_01 against each frame's walk waist quaternion.
+  // Lower body (waist, hips, legs, feet, scarf sway) taken from mt_db_Walk_<dir>_Root.
   const GREN_DIRS = ['Fwd', 'FL45', 'L90', 'BL45', 'Bwd', 'BR45', 'R90', 'FR45'];
+  const qNorm = (q) => {
+    const l = Math.hypot(q[0], q[1], q[2], q[3]) || 1;
+    return [q[0] / l, q[1] / l, q[2] / l, q[3] / l];
+  };
+  const qMul = (a, b) => [
+    a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1],
+    a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0],
+    a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3],
+    a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2],
+  ];
+  const qConj = (q) => [-q[0], -q[1], -q[2], q[3]];
   window.__pbBuildGreninjaGuardClips = (scene, clips, ClipCtor) => {
     try {
       const block = clips?.mt_db_Blocking;
@@ -1145,16 +1169,24 @@
 
       const upperBones = new Set();
       spine.traverse((obj) => {
-        if (obj?.name && !/feeler/i.test(obj.name)) {
+        if (obj?.name && (!/feeler/i.test(obj.name) || obj.name === 'root_feeler')) {
           upperBones.add(obj.name);
         }
       });
 
       const holdT = block.duration * 0.35;
+      const blockWaistTr = block.tracks.find((t) => t.name === 'waist.quaternion');
+      const blockSpineTr = block.tracks.find((t) => t.name === 'spine_01.quaternion');
+      const blockWaistQ = blockWaistTr ? qNorm(blockWaistTr.createInterpolant().evaluate(holdT)) : null;
+      const blockSpineQ = blockSpineTr ? qNorm(blockSpineTr.createInterpolant().evaluate(holdT)) : null;
+      const targetSpineWorldQ = blockWaistQ && blockSpineQ ? qNorm(qMul(blockWaistQ, blockSpineQ)) : null;
+
       const heldUpper = [];
       for (const tr of block.tracks) {
         const bone = tr.name.split('.')[0];
         if (!upperBones.has(bone)) continue;
+        // spine_01.quaternion is counter-rotated per frame below so waist turns don't twist the torso
+        if (tr.name === 'spine_01.quaternion' && targetSpineWorldQ) continue;
         try {
           const val = tr.createInterpolant().evaluate(holdT);
           heldUpper.push({ Ctor: tr.constructor, name: tr.name, val: Array.from(val) });
@@ -1167,9 +1199,35 @@
         if (!walk) continue;
         const dur = walk.duration || 1;
         const tracks = [];
+        const walkWaistTr = walk.tracks.find((t) => t.name === 'waist.quaternion');
+        const walkSpineTr = walk.tracks.find((t) => t.name === 'spine_01.quaternion');
         for (const tr of walk.tracks) {
           const bone = tr.name.split('.')[0];
           if (!upperBones.has(bone)) tracks.push(tr.clone());
+        }
+        if (targetSpineWorldQ && walkWaistTr && walkSpineTr) {
+          const times = Array.from(walkWaistTr.times);
+          const vals = new Float32Array(times.length * 4);
+          let prev = null;
+          for (let i = 0; i < times.length; i++) {
+            const wi = i * 4;
+            const wwQ = qNorm([
+              walkWaistTr.values[wi],
+              walkWaistTr.values[wi + 1],
+              walkWaistTr.values[wi + 2],
+              walkWaistTr.values[wi + 3],
+            ]);
+            let sq = qNorm(qMul(qConj(wwQ), targetSpineWorldQ));
+            if (prev && prev[0] * sq[0] + prev[1] * sq[1] + prev[2] * sq[2] + prev[3] * sq[3] < 0) {
+              sq = [-sq[0], -sq[1], -sq[2], -sq[3]];
+            }
+            vals[wi] = sq[0];
+            vals[wi + 1] = sq[1];
+            vals[wi + 2] = sq[2];
+            vals[wi + 3] = sq[3];
+            prev = sq;
+          }
+          tracks.push(new walkSpineTr.constructor('spine_01.quaternion', times, vals));
         }
         for (const h of heldUpper) {
           tracks.push(new h.Ctor(h.name, [0, dur], [...h.val, ...h.val]));
@@ -1179,7 +1237,7 @@
         clips[clip.name] = clip;
         built++;
       }
-      console.log(`[Soulslike Mod] Built ${built}/8 Greninja GuardWalk clips (upper bones: ${upperBones.size})`);
+      console.log(`[Soulslike Mod] Built ${built}/8 Greninja GuardWalk clips (spine-locked, upper bones: ${upperBones.size})`);
     } catch (err) {
       console.warn('[Soulslike Mod] Greninja GuardWalk build failed:', err);
     }
