@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const os = require('node:os');
+const zlib = require('node:zlib');
 
 const args = process.argv.slice(2);
 const portArgIdx = args.indexOf('--port');
@@ -13,10 +14,23 @@ const PORT = Number(
 );
 const HOST = process.env.HOST || '0.0.0.0';
 const PROXY_MISSING = args.includes('--proxy-missing');
+const NO_MODS = args.includes('--no-mods');
 const UPSTREAM_BASE =
   'https://01a28866bc6c7050bdf58b56ba67e839-production.patchusercontent.com/_patch/r/01a2b14e-8b1e-73af-81f3-ed425b6b4d4c/';
 
 const PUBLIC_DIR = path.join(__dirname, 'public');
+const MOD_DIR = path.join(__dirname, 'mod');
+const MOD_ASSETS_DIR = path.join(MOD_DIR, 'assets');
+const MOD_PATCHES_FILE = path.join(MOD_DIR, 'patches.js');
+const MOD_TOP_SCRIPTS = new Set([
+  'soulslike-mod.js',
+  'pre-evo-anims.js',
+  'bulbizarre-engine.js',
+  'stage-moves.js',
+  'hero-evo.js',
+  'rpg-system.js',
+  'ragdoll.js',
+]);
 const DATA_DIR = path.join(__dirname, 'data');
 const ACCOUNTS_FILE = path.join(DATA_DIR, 'accounts.json');
 const LEADERBOARD_FILE = path.join(DATA_DIR, 'leaderboard.json');
@@ -1123,8 +1137,116 @@ function removeClient(room, code, client, replacing = false) {
   }
 }
 
-// --- Static file serving with Range support ---
-function serveFile(req, res, filePath) {
+// --- Runtime Mod Overlay (keeps public/ 100% untouched!) ---
+let modPatchesMod = null;
+let modPatchesMtime = 0;
+const patchedFileCache = new Map(); // cacheKey -> { mtimeMs, size, patchMtime, buf, gz, etag }
+
+function getModPatches() {
+  if (NO_MODS) return null;
+  try {
+    const st = fs.statSync(MOD_PATCHES_FILE);
+    if (!modPatchesMod || st.mtimeMs !== modPatchesMtime) {
+      delete require.cache[require.resolve(MOD_PATCHES_FILE)];
+      modPatchesMod = require(MOD_PATCHES_FILE);
+      modPatchesMtime = st.mtimeMs;
+      patchedFileCache.clear();
+    }
+    return modPatchesMod;
+  } catch (err) {
+    console.warn('[mod] failed to load mod/patches.js:', err.message);
+    return null;
+  }
+}
+
+function resolveModOverlayFile(relPath) {
+  if (NO_MODS) return null;
+  const norm = relPath.replace(/\\/g, '/').replace(/^\/+/, '');
+  // 1. Custom assets under mod/assets/* override public/assets/*
+  if (norm.startsWith('assets/')) {
+    const sub = norm.slice('assets/'.length);
+    const candidate = path.normalize(path.join(MOD_ASSETS_DIR, sub));
+    if (candidate.startsWith(MOD_ASSETS_DIR) && fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+      return candidate;
+    }
+  }
+  // 2. Top-level mod scripts served directly from mod/*.js
+  if (MOD_TOP_SCRIPTS.has(norm)) {
+    const candidate = path.normalize(path.join(MOD_DIR, norm));
+    if (candidate.startsWith(MOD_DIR) && fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+      return candidate;
+    }
+  }
+  return null;
+}
+
+// --- Static file serving with Range, ETag, Gzip, smart caching & in-memory mod patching ---
+const COMPRESSIBLE_EXT = new Set(['.html', '.js', '.mjs', '.css', '.json', '.webmanifest', '.svg', '.txt']);
+const CODE_EXT = new Set(['.html', '.js', '.mjs', '.css', '.json']);
+const gzipCache = new Map(); // filePath -> { mtimeMs, size, etag, gz }
+const missingUpstreamCache = new Map(); // relPath -> expiresAtMs
+const MISSING_TTL_MS = 10 * 60 * 1000;
+const MAX_GZIP_CACHE_FILE = 6 * 1024 * 1024;
+const MAX_GZIP_CACHE_ENTRIES = 350;
+
+function makeEtag(stat, extra = '') {
+  return `"${stat.size.toString(16)}-${Math.floor(stat.mtimeMs).toString(16)}${extra}"`;
+}
+
+function getCachedGzip(filePath, stat, etag) {
+  const hit = gzipCache.get(filePath);
+  if (hit && hit.mtimeMs === stat.mtimeMs && hit.size === stat.size) {
+    return hit.gz;
+  }
+  try {
+    const raw = fs.readFileSync(filePath);
+    const gz = zlib.gzipSync(raw, { level: 5 });
+    if (gzipCache.size >= MAX_GZIP_CACHE_ENTRIES) {
+      const oldest = gzipCache.keys().next().value;
+      if (oldest) gzipCache.delete(oldest);
+    }
+    gzipCache.set(filePath, { mtimeMs: stat.mtimeMs, size: stat.size, etag, gz });
+    return gz;
+  } catch {
+    return null;
+  }
+}
+
+function serveBuffer(req, res, buf, gz, contentType, isCode, etag, mtime) {
+  const headers = {
+    'Content-Type': contentType,
+    'Accept-Ranges': 'bytes',
+    'ETag': etag,
+    'Last-Modified': mtime.toUTCString(),
+    'Cross-Origin-Opener-Policy': 'same-origin',
+    'Cross-Origin-Embedder-Policy': 'require-corp',
+    'Cross-Origin-Resource-Policy': 'cross-origin',
+    'Cache-Control': isCode ? 'no-cache' : 'public, max-age=604800, immutable',
+  };
+  const inm = req.headers['if-none-match'];
+  if (inm && inm === etag) {
+    res.writeHead(304, headers);
+    res.end();
+    return;
+  }
+  const acceptsGzip = /\bgzip\b/i.test(req.headers['accept-encoding'] || '');
+  if (acceptsGzip && gz) {
+    res.writeHead(200, {
+      ...headers,
+      'Content-Encoding': 'gzip',
+      'Vary': 'Accept-Encoding',
+      'Content-Length': gz.length,
+    });
+    if (req.method === 'HEAD') { res.end(); return; }
+    res.end(gz);
+    return;
+  }
+  res.writeHead(200, { ...headers, 'Content-Length': buf.length });
+  if (req.method === 'HEAD') { res.end(); return; }
+  res.end(buf);
+}
+
+function serveFile(req, res, filePath, relForPatch = '') {
   fs.stat(filePath, (err, stat) => {
     if (err || !stat.isFile()) {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -1133,17 +1255,61 @@ function serveFile(req, res, filePath) {
     }
     const ext = path.extname(filePath).toLowerCase();
     const contentType = MIME[ext] || 'application/octet-stream';
-    const isCode = ext === '.html' || ext === '.js' || ext === '.mjs' || ext === '.css' || ext === '.json';
+    const isCode = CODE_EXT.has(ext);
+
+    // Apply in-memory runtime mod patches to upstream public/ files (zero disk edits!)
+    if (relForPatch && (ext === '.js' || ext === '.html') && filePath.startsWith(PUBLIC_DIR)) {
+      const patcher = getModPatches();
+      if (patcher && patcher.findMatchingPatches(relForPatch).length > 0) {
+        const key = `${filePath}|${relForPatch}`;
+        let entry = patchedFileCache.get(key);
+        if (!entry || entry.mtimeMs !== stat.mtimeMs || entry.size !== stat.size || entry.patchMtime !== modPatchesMtime) {
+          const orig = fs.readFileSync(filePath, 'utf8');
+          const result = patcher.applyPatches(relForPatch, orig);
+          if (result.missed.length > 0) {
+            console.warn(`[mod] ${relForPatch} skipped anchors:`, result.missed.join(' | '));
+          }
+          const buf = Buffer.from(result.content, 'utf8');
+          const gz = buf.length >= 1024 && buf.length <= MAX_GZIP_CACHE_FILE ? zlib.gzipSync(buf, { level: 5 }) : null;
+          const etag = makeEtag(stat, `-m${Math.floor(modPatchesMtime).toString(16)}-${buf.length.toString(16)}`);
+          entry = { mtimeMs: stat.mtimeMs, size: stat.size, patchMtime: modPatchesMtime, buf, gz, etag };
+          patchedFileCache.set(key, entry);
+        }
+        serveBuffer(req, res, entry.buf, entry.gz, contentType, isCode, entry.etag, stat.mtime);
+        return;
+      }
+    }
+
+    const etag = makeEtag(stat);
     const headers = {
       'Content-Type': contentType,
       'Accept-Ranges': 'bytes',
+      'ETag': etag,
+      'Last-Modified': stat.mtime.toUTCString(),
       'Cross-Origin-Opener-Policy': 'same-origin',
       'Cross-Origin-Embedder-Policy': 'require-corp',
       'Cross-Origin-Resource-Policy': 'cross-origin',
-      'Cache-Control': isCode ? 'no-store' : 'public, max-age=3600',
+      // Code files revalidate via ETag (instant 304 when unchanged, instant refresh when edited).
+      // Heavy binary/media assets are cached locally for 7 days (zero HTTP round-trips).
+      'Cache-Control': isCode ? 'no-cache' : 'public, max-age=604800, immutable',
     };
 
     const range = req.headers.range;
+    if (!range) {
+      const inm = req.headers['if-none-match'];
+      if (inm && inm === etag) {
+        res.writeHead(304, headers);
+        res.end();
+        return;
+      }
+      const ims = req.headers['if-modified-since'];
+      if (!inm && ims && Date.parse(ims) >= Math.floor(stat.mtimeMs / 1000) * 1000) {
+        res.writeHead(304, headers);
+        res.end();
+        return;
+      }
+    }
+
     if (range) {
       const m = /^bytes=(\d*)-(\d*)$/.exec(range);
       if (m) {
@@ -1169,6 +1335,25 @@ function serveFile(req, res, filePath) {
       }
     }
 
+    const acceptsGzip = /\bgzip\b/i.test(req.headers['accept-encoding'] || '');
+    if (acceptsGzip && COMPRESSIBLE_EXT.has(ext) && stat.size >= 1024 && stat.size <= MAX_GZIP_CACHE_FILE) {
+      const gz = getCachedGzip(filePath, stat, etag);
+      if (gz) {
+        res.writeHead(200, {
+          ...headers,
+          'Content-Encoding': 'gzip',
+          'Vary': 'Accept-Encoding',
+          'Content-Length': gz.length,
+        });
+        if (req.method === 'HEAD') {
+          res.end();
+          return;
+        }
+        res.end(gz);
+        return;
+      }
+    }
+
     res.writeHead(200, { ...headers, 'Content-Length': stat.size });
     if (req.method === 'HEAD') {
       res.end();
@@ -1179,20 +1364,29 @@ function serveFile(req, res, filePath) {
 }
 
 async function tryProxyAndCache(relPath, targetFile, req, res) {
+  const cachedMiss = missingUpstreamCache.get(relPath);
+  if (cachedMiss && cachedMiss > Date.now()) {
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=300' });
+    res.end('Not found');
+    return;
+  }
   try {
     const upstreamUrl = UPSTREAM_BASE + relPath.replace(/^\/+/, '');
     const r = await fetch(upstreamUrl);
     if (!r.ok) {
-      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      missingUpstreamCache.set(relPath, Date.now() + MISSING_TTL_MS);
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=300' });
       res.end('Not found');
       return;
     }
     const buf = Buffer.from(await r.arrayBuffer());
     fs.mkdirSync(path.dirname(targetFile), { recursive: true });
     fs.writeFileSync(targetFile, buf);
+    missingUpstreamCache.delete(relPath);
     console.log(`[cache+] ${relPath} (${buf.length} bytes)`);
     serveFile(req, res, targetFile);
   } catch {
+    missingUpstreamCache.set(relPath, Date.now() + 60 * 1000);
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Not found');
   }
@@ -1302,9 +1496,16 @@ const server = http.createServer((req, res) => {
     pathname = stripped;
   }
 
-  // Static files
+  // Static files (check mod overlay FIRST so public/ remains 100% untouched!)
   let rel = pathname;
   if (rel.endsWith('/')) rel += 'index.html';
+  const relClean = rel.replace(/\\/g, '/').replace(/^\/+/, '');
+  const modOverlay = resolveModOverlayFile(relClean);
+  if (modOverlay) {
+    serveFile(req, res, modOverlay);
+    return;
+  }
+
   const safePath = path.normalize(path.join(PUBLIC_DIR, rel));
   if (!safePath.startsWith(PUBLIC_DIR)) {
     res.writeHead(403);
@@ -1314,11 +1515,12 @@ const server = http.createServer((req, res) => {
 
   fs.stat(safePath, (err, stat) => {
     if (!err && stat.isDirectory()) {
-      serveFile(req, res, path.join(safePath, 'index.html'));
+      const idxRel = relClean ? `${relClean.replace(/\/+$/, '')}/index.html` : 'index.html';
+      serveFile(req, res, path.join(safePath, 'index.html'), idxRel);
       return;
     }
     if (!err && stat.isFile()) {
-      serveFile(req, res, safePath);
+      serveFile(req, res, safePath, relClean);
       return;
     }
     if (PROXY_MISSING) {
@@ -1349,6 +1551,11 @@ server.listen(PORT, HOST, () => {
     }
   }
   console.log(`  WS Co-op: ws://localhost:${PORT}/salon/<CODE>`);
+  if (NO_MODS) {
+    console.log('  Mods:    DISABLED (--no-mods, pure vanilla)');
+  } else {
+    console.log('  Mods:    ENABLED (in-memory overlay — public/ untouched!)');
+  }
   if (PROXY_MISSING) {
     console.log('  Mode:    --proxy-missing enabled (auto-caches missing assets)');
   } else {

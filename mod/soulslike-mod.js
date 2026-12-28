@@ -885,12 +885,13 @@
     fx.zoomKick = Math.max(fx.zoomKick, -(brutal ? 0.03 : 0.018) * cfg.shake); // outward jolt feels painful!
 
     if (st?.S) st.S.redV = Math.max(st.S.redV || 0, 1.0);
+    // No hitstop or slow-mo on player hurt — keep controls responsive and avoid stun-lock feel
     applyHitstopAndShake(
       st,
-      brutal ? 0.155 : heavy ? 0.115 : 0.082,
+      0,
       brutal ? 0.95 : heavy ? 0.68 : 0.44,
       brutal ? 0.095 : 0.055,
-      brutal ? 0.14 : heavy ? 0.06 : 0,
+      0,
       brutal ? 5.2 : 3.2
     );
 
@@ -1488,7 +1489,7 @@
           code === 'Space' ||
           code === 'AltLeft' ||
           code === 'AltRight' ||
-          /^F(1|3|6|7|10)$/.test(code) ||
+          /^F(1|3|6|7)$/.test(code) ||
           (e.altKey && code !== 'F4')
         ) {
           // Cancel browser default WITHOUT stopping propagation so the game still receives the key

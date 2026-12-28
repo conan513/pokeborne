@@ -7,6 +7,8 @@
   "scripts": {
     "start": "node server.js",
     "start:cache": "node server.js --proxy-missing",
+    "update": "node update-client.js",
+    "update:check": "node update-client.js --check",
     "mod:apply": "node mod/apply-mod.js",
     "mod:revert": "node mod/apply-mod.js --revert"
   },

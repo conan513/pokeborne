@@ -39,17 +39,31 @@ function patchFile(filePath, marker, applyFn, revertFn) {
   log(`patched: ${path.relative(ROOT, filePath)}`);
 }
 
-// 1. Copy soulslike-mod.js into public/
+// 1. Copy soulslike-mod.js, bulbizarre-engine.js and rpg-system.js into public/
 const srcMod = path.join(__dirname, 'soulslike-mod.js');
 const dstMod = path.join(PUBLIC_DIR, 'soulslike-mod.js');
+const srcBulb = path.join(__dirname, 'bulbizarre-engine.js');
+const dstBulb = path.join(PUBLIC_DIR, 'bulbizarre-engine.js');
+const srcRpg = path.join(__dirname, 'rpg-system.js');
+const dstRpg = path.join(PUBLIC_DIR, 'rpg-system.js');
 if (REVERT) {
-  if (fs.existsSync(dstMod)) {
-    fs.unlinkSync(dstMod);
-    log('removed: public/soulslike-mod.js');
+  for (const [f, label] of [[dstMod, 'soulslike-mod.js'], [dstBulb, 'bulbizarre-engine.js'], [dstRpg, 'rpg-system.js']]) {
+    if (fs.existsSync(f)) {
+      fs.unlinkSync(f);
+      log(`removed: public/${label}`);
+    }
   }
 } else {
   fs.copyFileSync(srcMod, dstMod);
   log('copied: mod/soulslike-mod.js -> public/soulslike-mod.js');
+  if (fs.existsSync(srcBulb)) {
+    fs.copyFileSync(srcBulb, dstBulb);
+    log('copied: mod/bulbizarre-engine.js -> public/bulbizarre-engine.js');
+  }
+  if (fs.existsSync(srcRpg)) {
+    fs.copyFileSync(srcRpg, dstRpg);
+    log('copied: mod/rpg-system.js -> public/rpg-system.js');
+  }
 }
 
 // 2. Expose live state object from state-CFZERvZc.js
@@ -227,6 +241,109 @@ patchFile(
   '/*PB_SOULS_LOCALURL*/',
   (txt) => txt.replace(shareUrlOld, shareUrlNew),
   (txt) => txt.replace(shareUrlNew, shareUrlOld)
+);
+
+// 10. Playable Bulbasaur (bulbizarre) prototype hero registration
+const bulbHtmlHook = '<script type="module" src="./bulbizarre-engine.js"></script><!--PB_BULB_SCRIPT-->\n';
+patchFile(
+  path.join(PUBLIC_DIR, 'index.html'),
+  '<!--PB_BULB_SCRIPT-->',
+  (txt) => txt.replace('<script type="module" src="./soulslike-mod.js"></script><!--PB_SOULS_SCRIPT-->', bulbHtmlHook + '<script type="module" src="./soulslike-mod.js"></script><!--PB_SOULS_SCRIPT-->'),
+  (txt) => txt.replace(bulbHtmlHook, '')
+);
+
+const bulbHeroOld = 'ctDepart:`pisto_poing`,cts:[]}},a=(e,t)=>';
+const bulbHeroNew = 'ctDepart:`pisto_poing`,cts:[]},/*PB_BULB*/bulbizarre:{id:`bulbizarre`,nom:t(`BULBASAUR`),nomMega:t(`BULBASAUR`),moteur:`bulbizarre`,sansMega:!0,expeditionSeul:!0,gemmeManque:t(`PAS DE MÉGA`),gemmeManqueHud:t(`pas de Méga`),devise:t(`la graine s\'éveille`),desc:t(`Starter Plante/Poison : combo Tackle + Vine Whip, charge Solar Whip, garde Leaf Guard et Bombe-Beurk en zone.`),gemme:{nom:t(`Bulbasaur`),titre:t(`BULBASAUR`),sprite:`blazikenite`},files:{base:`bulbizarre`,mega:`bulbizarre`,anims:null,animsMega:null},taille:1.25,pv:95,couleurs:{coup:`#58d86b`,coup2:`#a8f57a`,mega:`#58d86b`,trail2:`#c0ffaa`},palette:`aura`,flammesMembres:!1,talentFeu:!1,fxScale:.6,cts:[`fouet_lianes_bb`,`bombe_beurk_bb`]}},a=(e,t)=>';
+patchFile(
+  path.join(ASSETS_DIR, 'heroes-DemCd5Ov.js'),
+  '/*PB_BULB*/',
+  (txt) => txt.replace(bulbHeroOld, bulbHeroNew),
+  (txt) => txt.replace(bulbHeroNew, bulbHeroOld)
+);
+
+const bulbExpeOld = '[`CT`,`Lame Ultime`,`lame_ultime`]]}];export{e as t};';
+const bulbExpeNew = '[`CT`,`Lame Ultime`,`lame_ultime`]]},/*PB_BULB*/{id:`bulbizarre`,nom:`Bulbasaur`,diff:1,diffNom:`Accessible`,pitch:`Starter Plante/Poison : combo au corps à corps, Vine Whip balayant et Bombe-Beurk de zone.`,meca:`Leaf Guard`,mecaD:`Garde qui se tourne automatiquement vers l\'ennemi le plus proche, et parade parfaite au bon timing.`,kit:[[`LÉGER`,`Tackle / Vine Lash`,`leger`],[`LOURD`,`Solar Whip`,`lourd`],[`CT`,`Vine Whip`,`fouet_lianes_bb`],[`CT`,`Sludge Bomb`,`bombe_beurk_bb`]]}];export{e as t};';
+patchFile(
+  path.join(ASSETS_DIR, 'herosExpe-Ch9rZNzx.js'),
+  '/*PB_BULB*/',
+  (txt) => txt.replace(bulbExpeOld, bulbExpeNew),
+  (txt) => txt.replace(bulbExpeNew, bulbExpeOld)
+);
+
+const bulbPreviewOld = 'cizayox:{base:`cizayox_za`,attente:`sv_battlewait01_loop`,entree:`sv_appeal01`}};';
+const bulbPreviewNew = 'cizayox:{base:`cizayox_za`,attente:`sv_battlewait01_loop`,entree:`sv_appeal01`},/*PB_BULB*/bulbizarre:{base:`bulbizarre`,attente:`model_skeleton|001aidle`,entree:`model_skeleton|001fight_b`}};';
+const bulbPorOld = 'assets/portraits/${e.id}.webp';
+const bulbPorNew = 'assets/portraits/${e.id}.${e.id===`bulbizarre`?`png`:`webp`}';
+patchFile(
+  path.join(ASSETS_DIR, 'expeHeros-3Qz_4Q-F.js'),
+  '/*PB_BULB*/',
+  (txt) => txt.replace(bulbPreviewOld, bulbPreviewNew).split(bulbPorOld).join(bulbPorNew),
+  (txt) => txt.replace(bulbPreviewNew, bulbPreviewOld).split(bulbPorNew).join(bulbPorOld)
+);
+
+const bulbIconOld = 'pluie_sheauriken:{id:`pluie_sheauriken`,nom:e(`Pluie de Sheauriken`),type:`eau`,pp:1,role:`risque`,effet:e(`il bondit et fait pleuvoir ses Sheauriken sur les ennemis proches`),tranche:2,pour:`amphinobi_expe`},';
+const bulbIconNew = bulbIconOld + '/*PB_BULB*/fouet_lianes_bb:{id:`fouet_lianes_bb`,nom:e(`Vine Whip`),type:`plante`,pp:8,role:`deg`,effet:e(`large coup de lianes devant soi avec recul`),tranche:1,pour:`bulbizarre_expe`},bombe_beurk_bb:{id:`bombe_beurk_bb`,nom:e(`Sludge Bomb`),type:`poison`,pp:3,role:`risque`,effet:e(`explosion toxique de zone autour de la cible`),tranche:2,pour:`bulbizarre_expe`},';
+patchFile(
+  path.join(ASSETS_DIR, 'icons-dPa5BFqA.js'),
+  '/*PB_BULB*/',
+  (txt) => txt.replace(bulbIconOld, bulbIconNew),
+  (txt) => txt.replace(bulbIconNew, bulbIconOld)
+);
+
+const bulbRunNeOld = 'NE={malvalame:[Si.Feu,Si.Spectre],cizayox:[Si.Insecte,Si.Acier]}';
+const bulbRunNeNew = 'NE={malvalame:[Si.Feu,Si.Spectre],cizayox:[Si.Insecte,Si.Acier],/*PB_BULB*/bulbizarre:[Si.Plante,Si.Poison]}';
+const bulbRunCamOld = 'camHautHeros:{cizayox:1.1,amphinobi:1.1,sarmurai:1,forgelina:1},camHeros:{sarmurai:1.37,brasegali:1.1,forgelina:1.56,lucario:1.07,amphinobi:1.1,cizayox:1.1},ctsHeros:{sarmurai:[{id:`dard_nuee`,cd:6},{id:`fend_la_mer`,cd:18}],brasegali:[{id:`lance_flammes`,cd:6},{id:`pied_voltige_br`,cd:18}],forgelina:[{id:`calinerie`,cd:8},{id:`home_run`,cd:18}],lucario:[{id:`aurasphere`,cd:6},{id:`vitesse_extreme`,cd:18}],amphinobi:[{id:`vibraqua`,cd:30},{id:`pluie_sheauriken`,cd:18}],cizayox:[{id:`danse_lames_cz`,cd:4},{id:`lame_ultime`,cd:18}]}';
+const bulbRunCamNew = 'camHautHeros:{cizayox:1.1,amphinobi:1.1,sarmurai:1,forgelina:1,bulbizarre:.95},camHeros:{sarmurai:1.37,brasegali:1.1,forgelina:1.56,lucario:1.07,amphinobi:1.1,cizayox:1.1,bulbizarre:1.15},ctsHeros:{sarmurai:[{id:`dard_nuee`,cd:6},{id:`fend_la_mer`,cd:18}],brasegali:[{id:`lance_flammes`,cd:6},{id:`pied_voltige_br`,cd:18}],forgelina:[{id:`calinerie`,cd:8},{id:`home_run`,cd:18}],lucario:[{id:`aurasphere`,cd:6},{id:`vitesse_extreme`,cd:18}],amphinobi:[{id:`vibraqua`,cd:30},{id:`pluie_sheauriken`,cd:18}],cizayox:[{id:`danse_lames_cz`,cd:4},{id:`lame_ultime`,cd:18}],bulbizarre:[{id:`fouet_lianes_bb`,cd:7},{id:`bombe_beurk_bb`,cd:18}]}';
+patchFile(
+  path.join(ASSETS_DIR, 'run-B_bEJ6R7.js'),
+  '/*PB_BULB*/',
+  (txt) => txt.replace(bulbRunNeOld, bulbRunNeNew).replace(bulbRunCamOld, bulbRunCamNew),
+  (txt) => txt.replace(bulbRunNeNew, bulbRunNeOld).replace(bulbRunCamNew, bulbRunCamOld)
+);
+
+const bulbMobsYOld = 'if(i.moteur===`cizayox`){let t=await IQ(e,i);return{BASE:t,MEGAF:t}}';
+const bulbMobsYNew = bulbMobsYOld + '/*PB_BULB_Y*/if(i.moteur===`bulbizarre`){let t=await window.__pbLoadBulbizarre(e,i,ur,fr);return{BASE:t,MEGAF:t}}';
+const bulbMobsZOld = 'x.moteur===`cizayox`&&(s1=zQ(k$,c1()))';
+const bulbMobsZNew = 'x.moteur===`cizayox`?s1=zQ(k$,c1()):/*PB_BULB_Z*/x.moteur===`bulbizarre`&&(s1=window.__pbCreateBulbizarre(k$,c1()))';
+const bulbMobsEOld = 'n.moteur===`cizayox`?IQ:nM';
+const bulbMobsENew = 'n.moteur===`cizayox`?IQ:/*PB_BULB_E*/n.moteur===`bulbizarre`?(a,b)=>window.__pbLoadBulbizarre(a,b,ur,fr):nM';
+patchFile(
+  path.join(ASSETS_DIR, 'mobs-CSkD45_y.js'),
+  '/*PB_BULB_Y*/',
+  (txt) => txt.replace(bulbMobsYOld, bulbMobsYNew).replace(bulbMobsZOld, bulbMobsZNew).replace(bulbMobsEOld, bulbMobsENew),
+  (txt) => txt.replace(bulbMobsYNew, bulbMobsYOld).replace(bulbMobsZNew, bulbMobsZOld).replace(bulbMobsENew, bulbMobsEOld)
+);
+
+const bulbAccGOld = 'G=e=>`assets/portraits/${e}.webp`';
+const bulbAccGNew = 'G=e=>`assets/portraits/${e}.${e===`bulbizarre`?`png`:`webp`}`/*PB_BULB*/';
+const bulbAccPairs = [
+  ['src="assets/portraits/${e}.webp"', 'src="assets/portraits/${e}.${e===`bulbizarre`?`png`:`webp`}"'],
+  ['src="assets/portraits/${Z(E.hero)}.webp"', 'src="assets/portraits/${Z(E.hero)}.${Z(E.hero)===`bulbizarre`?`png`:`webp`}"'],
+  ['assets/portraits/${e.id}.webp', 'assets/portraits/${e.id}.${e.id===`bulbizarre`?`png`:`webp`}'],
+];
+patchFile(
+  path.join(ASSETS_DIR, 'accueilExpe-BtQCYye0.js'),
+  '/*PB_BULB*/',
+  (txt) => bulbAccPairs.reduce((acc, [a, b]) => acc.split(a).join(b), txt.replace(bulbAccGOld, bulbAccGNew)),
+  (txt) => bulbAccPairs.reduce((acc, [a, b]) => acc.split(b).join(a), txt.replace(bulbAccGNew, bulbAccGOld))
+);
+
+const bulbIconExOld = 'n=t=>`${e}${t}.webp`,r=n=>t[n]?`<span class="ctx"><i class="v"></i><i class="a"></i><img src="${e}${n}_nue.webp" decoding="sync" alt=""></span>`:``';
+const bulbIconExNew = 'n=t=>`${e}${t}.${/^(fouet_lianes_bb|bombe_beurk_bb)$/.test(t)?`svg`:`webp`}`/*PB_BULB*/,r=n=>t[n]?`<span class="ctx"><i class="v"></i><i class="a"></i><img src="${e}${n}_nue.webp" decoding="sync" alt=""></span>`:`${/^(fouet_lianes_bb|bombe_beurk_bb)$/.test(n)?`<span class="ctx"><i class="v"></i><i class="a"></i><img src="${e}${n}.svg" decoding="sync" alt=""></span>`:``}`';
+patchFile(
+  path.join(ASSETS_DIR, 'iconesExpe-BrhRFZJK.js'),
+  '/*PB_BULB*/',
+  (txt) => txt.replace(bulbIconExOld, bulbIconExNew),
+  (txt) => txt.replace(bulbIconExNew, bulbIconExOld)
+);
+
+// 11. Run-scoped Level / Evolution / EV / IV RPG system (F10 panel, PokeAPI data)
+const rpgHtmlHook = '<script type="module" src="./rpg-system.js"></script><!--PB_RPG_SCRIPT-->\n';
+patchFile(
+  path.join(PUBLIC_DIR, 'index.html'),
+  '<!--PB_RPG_SCRIPT-->',
+  (txt) => txt.replace('<script type="module" src="./soulslike-mod.js"></script><!--PB_SOULS_SCRIPT-->', rpgHtmlHook + '<script type="module" src="./soulslike-mod.js"></script><!--PB_SOULS_SCRIPT-->'),
+  (txt) => txt.replace(rpgHtmlHook, '')
 );
 
 log(REVERT ? 'Mod reverted cleanly.' : 'Soulslike Controls & Combat Impact Mod applied!');

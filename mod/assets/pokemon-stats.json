@@ -1,0 +1,3229 @@
+{
+  "meta": {
+    "source": "https://pokeapi.co/api/v2/",
+    "fetchedAt": "2026-12-27T14:30:44.327Z",
+    "heroCount": 9,
+    "enemyCount": 136,
+    "updatedAt": "2026-12-28T00:22:30.059Z"
+  },
+  "heroes": {
+    "bulbizarre": {
+      "dexId": 1,
+      "slug": "bulbasaur",
+      "nameEn": "Bulbasaur",
+      "baseExp": 64,
+      "base": {
+        "hp": 45,
+        "atk": 49,
+        "def": 49,
+        "spa": 65,
+        "spd": 65,
+        "spe": 45
+      },
+      "evYield": {
+        "spa": 1
+      },
+      "types": [
+        "grass",
+        "poison"
+      ],
+      "nameFr": "Bulbizarre",
+      "startSlug": "bulbasaur",
+      "evoChain": [
+        {
+          "dexId": 1,
+          "slug": "bulbasaur",
+          "nameEn": "Bulbasaur",
+          "nameFr": "Bulbizarre",
+          "minLevel": null,
+          "trigger": null,
+          "item": null,
+          "minHappiness": null,
+          "base": {
+            "hp": 45,
+            "atk": 49,
+            "def": 49,
+            "spa": 65,
+            "spd": 65,
+            "spe": 45
+          },
+          "abilities": [
+            {
+              "name": "Overgrow",
+              "effect": "Strengthens Grass moves to inflict 1.5× damage at 1/3 max HP or less.",
+              "hidden": false
+            },
+            {
+              "name": "Chlorophyll",
+              "effect": "Doubles Speed during strong sunlight.",
+              "hidden": true
+            }
+          ]
+        },
+        {
+          "dexId": 2,
+          "slug": "ivysaur",
+          "nameEn": "Ivysaur",
+          "nameFr": "Herbizarre",
+          "minLevel": 16,
+          "trigger": "level-up",
+          "item": null,
+          "minHappiness": null,
+          "base": {
+            "hp": 60,
+            "atk": 62,
+            "def": 63,
+            "spa": 80,
+            "spd": 80,
+            "spe": 60
+          },
+          "abilities": [
+            {
+              "name": "Overgrow",
+              "effect": "Strengthens Grass moves to inflict 1.5× damage at 1/3 max HP or less.",
+              "hidden": false
+            },
+            {
+              "name": "Chlorophyll",
+              "effect": "Doubles Speed during strong sunlight.",
+              "hidden": true
+            }
+          ]
+        },
+        {
+          "dexId": 3,
+          "slug": "venusaur",
+          "nameEn": "Venusaur",
+          "nameFr": "Florizarre",
+          "minLevel": 32,
+          "trigger": "level-up",
+          "item": null,
+          "minHappiness": null,
+          "base": {
+            "hp": 80,
+            "atk": 82,
+            "def": 83,
+            "spa": 100,
+            "spd": 100,
+            "spe": 80
+          },
+          "abilities": [
+            {
+              "name": "Overgrow",
+              "effect": "Strengthens Grass moves to inflict 1.5× damage at 1/3 max HP or less.",
+              "hidden": false
+            },
+            {
+              "name": "Chlorophyll",
+              "effect": "Doubles Speed during strong sunlight.",
+              "hidden": true
+            }
+          ]
+        }
+      ],
+      "abilities": [
+        {
+          "name": "Overgrow",
+          "effect": "Strengthens Grass moves to inflict 1.5× damage at 1/3 max HP or less.",
+          "hidden": false
+        },
+        {
+          "name": "Chlorophyll",
+          "effect": "Doubles Speed during strong sunlight.",
+          "hidden": true
+        }
+      ]
+    },
+    "brasegali": {
+      "dexId": 257,
+      "slug": "blaziken",
+      "nameEn": "Blaziken",
+      "baseExp": 239,
+      "base": {
+        "hp": 80,
+        "atk": 120,
+        "def": 70,
+        "spa": 110,
+        "spd": 70,
+        "spe": 80
+      },
+      "evYield": {
+        "atk": 3
+      },
+      "types": [
+        "fire",
+        "fighting"
+      ],
+      "nameFr": "Braségali",
+      "startSlug": "blaziken",
+      "evoChain": [
+        {
+          "dexId": 255,
+          "slug": "torchic",
+          "nameEn": "Torchic",
+          "nameFr": "Poussifeu",
+          "minLevel": null,
+          "trigger": null,
+          "item": null,
+          "minHappiness": null,
+          "base": {
+            "hp": 45,
+            "atk": 60,
+            "def": 40,
+            "spa": 70,
+            "spd": 50,
+            "spe": 45
+          },
+          "abilities": [
+            {
+              "name": "Blaze",
+              "effect": "Strengthens Fire moves to inflict 1.5× damage at 1/3 max HP or less.",
+              "hidden": false
+            },
+            {
+              "name": "Speed Boost",
+              "effect": "Raises Speed one stage after each turn.",
+              "hidden": true
+            }
+          ]
+        },
+        {
+          "dexId": 256,
+          "slug": "combusken",
+          "nameEn": "Combusken",
+          "nameFr": "Galifeu",
+          "minLevel": 16,
+          "trigger": "level-up",
+          "item": null,
+          "minHappiness": null,
+          "base": {
+            "hp": 60,
+            "atk": 85,
+            "def": 60,
+            "spa": 85,
+            "spd": 60,
+            "spe": 55
+          },
+          "abilities": [
+            {
+              "name": "Blaze",
+              "effect": "Strengthens Fire moves to inflict 1.5× damage at 1/3 max HP or less.",
+              "hidden": false
+            },
+            {
+              "name": "Speed Boost",
+              "effect": "Raises Speed one stage after each turn.",
+              "hidden": true
+            }
+          ]
+        },
+        {
+          "dexId": 257,
+          "slug": "blaziken",
+          "nameEn": "Blaziken",
+          "nameFr": "Braségali",
+          "minLevel": 36,
+          "trigger": "level-up",
+          "item": null,
+          "minHappiness": null,
+          "base": {
+            "hp": 80,
+            "atk": 120,
+            "def": 70,
+            "spa": 110,
+            "spd": 70,
+            "spe": 80
+          },
+          "abilities": [
+            {
+              "name": "Blaze",
+              "effect": "Strengthens Fire moves to inflict 1.5× damage at 1/3 max HP or less.",
+              "hidden": false
+            },
+            {
+              "name": "Speed Boost",
+              "effect": "Raises Speed one stage after each turn.",
+              "hidden": true
+            }
+          ]
+        }
+      ],
+      "abilities": [
+        {
+          "name": "Blaze",
+          "effect": "Strengthens Fire moves to inflict 1.5× damage at 1/3 max HP or less.",
+          "hidden": false
+        },
+        {
+          "name": "Speed Boost",
+          "effect": "Raises Speed one stage after each turn.",
+          "hidden": true
+        }
+      ]
+    },
+    "lucario": {
+      "dexId": 448,
+      "slug": "lucario",
+      "nameEn": "Lucario",
+      "baseExp": 184,
+      "base": {
+        "hp": 70,
+        "atk": 110,
+        "def": 70,
+        "spa": 115,
+        "spd": 70,
+        "spe": 90
+      },
+      "evYield": {
+        "atk": 1,
+        "spa": 1
+      },
+      "types": [
+        "fighting",
+        "steel"
+      ],
+      "nameFr": "Lucario",
+      "startSlug": "lucario",
+      "evoChain": [
+        {
+          "dexId": 447,
+          "slug": "riolu",
+          "nameEn": "Riolu",
+          "nameFr": "Riolu",
+          "minLevel": null,
+          "trigger": null,
+          "item": null,
+          "minHappiness": null,
+          "base": {
+            "hp": 40,
+            "atk": 70,
+            "def": 40,
+            "spa": 35,
+            "spd": 40,
+            "spe": 60
+          },
+          "abilities": [
+            {
+              "name": "Steadfast",
+              "effect": "Raises Speed one stage upon flinching.",
+              "hidden": false
+            },
+            {
+              "name": "Inner Focus",
+              "effect": "Prevents flinching.",
+              "hidden": false
+            },
+            {
+              "name": "Prankster",
+              "effect": "Raises non-damaging moves' priority by one stage.",
+              "hidden": true
+            }
+          ]
+        },
+        {
+          "dexId": 448,
+          "slug": "lucario",
+          "nameEn": "Lucario",
+          "nameFr": "Lucario",
+          "minLevel": null,
+          "trigger": "level-up",
+          "item": null,
+          "minHappiness": 160,
+          "base": {
+            "hp": 70,
+            "atk": 110,
+            "def": 70,
+            "spa": 115,
+            "spd": 70,
+            "spe": 90
+          },
+          "abilities": [
+            {
+              "name": "Steadfast",
+              "effect": "Raises Speed one stage upon flinching.",
+              "hidden": false
+            },
+            {
+              "name": "Inner Focus",
+              "effect": "Prevents flinching.",
+              "hidden": false
+            },
+            {
+              "name": "Justified",
+              "effect": "Raises Attack one stage upon taking damage from a Dark move.",
+              "hidden": true
+            }
+          ]
+        }
+      ],
+      "abilities": [
+        {
+          "name": "Steadfast",
+          "effect": "Raises Speed one stage upon flinching.",
+          "hidden": false
+        },
+        {
+          "name": "Inner Focus",
+          "effect": "Prevents flinching.",
+          "hidden": false
+        },
+        {
+          "name": "Justified",
+          "effect": "Raises Attack one stage upon taking damage from a Dark move.",
+          "hidden": true
+        }
+      ]
+    },
+    "forgelina": {
+      "dexId": 959,
+      "slug": "tinkaton",
+      "nameEn": "Tinkaton",
+      "baseExp": 253,
+      "base": {
+        "hp": 85,
+        "atk": 75,
+        "def": 77,
+        "spa": 70,
+        "spd": 105,
+        "spe": 94
+      },
+      "evYield": {
+        "spd": 3
+      },
+      "types": [
+        "fairy",
+        "steel"
+      ],
+      "nameFr": "Forgelina",
+      "startSlug": "tinkaton",
+      "evoChain": [
+        {
+          "dexId": 957,
+          "slug": "tinkatink",
+          "nameEn": "Tinkatink",
+          "nameFr": "Forgerette",
+          "minLevel": null,
+          "trigger": null,
+          "item": null,
+          "minHappiness": null,
+          "base": {
+            "hp": 50,
+            "atk": 45,
+            "def": 45,
+            "spa": 35,
+            "spd": 64,
+            "spe": 58
+          },
+          "abilities": [
+            {
+              "name": "Mold Breaker",
+              "effect": "Bypasses targets' abilities if they could hinder or prevent a move.",
+              "hidden": false
+            },
+            {
+              "name": "Own Tempo",
+              "effect": "Prevents confusion.",
+              "hidden": false
+            },
+            {
+              "name": "Pickpocket",
+              "effect": "Steals attacking Pokémon's held items on contact.",
+              "hidden": true
+            }
+          ]
+        },
+        {
+          "dexId": 958,
+          "slug": "tinkatuff",
+          "nameEn": "Tinkatuff",
+          "nameFr": "Forgella",
+          "minLevel": 24,
+          "trigger": "level-up",
+          "item": null,
+          "minHappiness": null,
+          "base": {
+            "hp": 65,
+            "atk": 55,
+            "def": 55,
+            "spa": 45,
+            "spd": 82,
+            "spe": 78
+          },
+          "abilities": [
+            {
+              "name": "Mold Breaker",
+              "effect": "Bypasses targets' abilities if they could hinder or prevent a move.",
+              "hidden": false
+            },
+            {
+              "name": "Own Tempo",
+              "effect": "Prevents confusion.",
+              "hidden": false
+            },
+            {
+              "name": "Pickpocket",
+              "effect": "Steals attacking Pokémon's held items on contact.",
+              "hidden": true
+            }
+          ]
+        },
+        {
+          "dexId": 959,
+          "slug": "tinkaton",
+          "nameEn": "Tinkaton",
+          "nameFr": "Forgelina",
+          "minLevel": 38,
+          "trigger": "level-up",
+          "item": null,
+          "minHappiness": null,
+          "base": {
+            "hp": 85,
+            "atk": 75,
+            "def": 77,
+            "spa": 70,
+            "spd": 105,
+            "spe": 94
+          },
+          "abilities": [
+            {
+              "name": "Mold Breaker",
+              "effect": "Bypasses targets' abilities if they could hinder or prevent a move.",
+              "hidden": false
+            },
+            {
+              "name": "Own Tempo",
+              "effect": "Prevents confusion.",
+              "hidden": false
+            },
+            {
+              "name": "Pickpocket",
+              "effect": "Steals attacking Pokémon's held items on contact.",
+              "hidden": true
+            }
+          ]
+        }
+      ],
+      "abilities": [
+        {
+          "name": "Mold Breaker",
+          "effect": "Bypasses targets' abilities if they could hinder or prevent a move.",
+          "hidden": false
+        },
+        {
+          "name": "Own Tempo",
+          "effect": "Prevents confusion.",
+          "hidden": false
+        },
+        {
+          "name": "Pickpocket",
+          "effect": "Steals attacking Pokémon's held items on contact.",
+          "hidden": true
+        }
+      ]
+    },
+    "amphinobi": {
+      "dexId": 658,
+      "slug": "greninja",
+      "nameEn": "Greninja",
+      "baseExp": 239,
+      "base": {
+        "hp": 72,
+        "atk": 95,
+        "def": 67,
+        "spa": 103,
+        "spd": 71,
+        "spe": 122
+      },
+      "evYield": {
+        "spe": 3
+      },
+      "types": [
+        "water",
+        "dark"
+      ],
+      "nameFr": "Amphinobi",
+      "startSlug": "greninja",
+      "evoChain": [
+        {
+          "dexId": 656,
+          "slug": "froakie",
+          "nameEn": "Froakie",
+          "nameFr": "Grenousse",
+          "minLevel": null,
+          "trigger": null,
+          "item": null,
+          "minHappiness": null,
+          "base": {
+            "hp": 41,
+            "atk": 56,
+            "def": 40,
+            "spa": 62,
+            "spd": 44,
+            "spe": 71
+          },
+          "abilities": [
+            {
+              "name": "Torrent",
+              "effect": "Strengthens Water moves to inflict 1.5× damage at 1/3 max HP or less.",
+              "hidden": false
+            },
+            {
+              "name": "Protean",
+              "effect": "Changes the bearer's type to match each move it uses.",
+              "hidden": true
+            }
+          ]
+        },
+        {
+          "dexId": 657,
+          "slug": "frogadier",
+          "nameEn": "Frogadier",
+          "nameFr": "Croâporal",
+          "minLevel": 16,
+          "trigger": "level-up",
+          "item": null,
+          "minHappiness": null,
+          "base": {
+            "hp": 54,
+            "atk": 63,
+            "def": 52,
+            "spa": 83,
+            "spd": 56,
+            "spe": 97
+          },
+          "abilities": [
+            {
+              "name": "Torrent",
+              "effect": "Strengthens Water moves to inflict 1.5× damage at 1/3 max HP or less.",
+              "hidden": false
+            },
+            {
+              "name": "Protean",
+              "effect": "Changes the bearer's type to match each move it uses.",
+              "hidden": true
+            }
+          ]
+        },
+        {
+          "dexId": 658,
+          "slug": "greninja",
+          "nameEn": "Greninja",
+          "nameFr": "Amphinobi",
+          "minLevel": 36,
+          "trigger": "level-up",
+          "item": null,
+          "minHappiness": null,
+          "base": {
+            "hp": 72,
+            "atk": 95,
+            "def": 67,
+            "spa": 103,
+            "spd": 71,
+            "spe": 122
+          },
+          "abilities": [
+            {
+              "name": "Torrent",
+              "effect": "Strengthens Water moves to inflict 1.5× damage at 1/3 max HP or less.",
+              "hidden": false
+            },
+            {
+              "name": "Protean",
+              "effect": "Changes the bearer's type to match each move it uses.",
+              "hidden": true
+            }
+          ]
+        }
+      ],
+      "abilities": [
+        {
+          "name": "Torrent",
+          "effect": "Strengthens Water moves to inflict 1.5× damage at 1/3 max HP or less.",
+          "hidden": false
+        },
+        {
+          "name": "Protean",
+          "effect": "Changes the bearer's type to match each move it uses.",
+          "hidden": true
+        }
+      ]
+    },
+    "carmadura": {
+      "dexId": 936,
+      "slug": "armarouge",
+      "nameEn": "Armarouge",
+      "baseExp": 263,
+      "base": {
+        "hp": 85,
+        "atk": 60,
+        "def": 100,
+        "spa": 125,
+        "spd": 80,
+        "spe": 75
+      },
+      "evYield": {
+        "spa": 2
+      },
+      "types": [
+        "fire",
+        "psychic"
+      ],
+      "nameFr": "Carmadura",
+      "startSlug": "armarouge",
+      "evoChain": [
+        {
+          "dexId": 935,
+          "slug": "charcadet",
+          "nameEn": "Charcadet",
+          "nameFr": "Charbambin",
+          "minLevel": null,
+          "trigger": null,
+          "item": null,
+          "minHappiness": null,
+          "base": {
+            "hp": 40,
+            "atk": 50,
+            "def": 40,
+            "spa": 50,
+            "spd": 40,
+            "spe": 35
+          },
+          "abilities": [
+            {
+              "name": "Flash Fire",
+              "effect": "Protects against Fire moves. Once one has been blocked, the Pokémon's own Fire moves inflict 1.5× damage until it leaves battle.",
+              "hidden": false
+            },
+            {
+              "name": "Flame Body",
+              "effect": "Has a 30% chance of burning attacking Pokémon on contact.",
+              "hidden": true
+            }
+          ]
+        },
+        {
+          "dexId": 936,
+          "slug": "armarouge",
+          "nameEn": "Armarouge",
+          "nameFr": "Carmadura",
+          "minLevel": null,
+          "trigger": "use-item",
+          "item": "auspicious-armor",
+          "minHappiness": null,
+          "base": {
+            "hp": 85,
+            "atk": 60,
+            "def": 100,
+            "spa": 125,
+            "spd": 80,
+            "spe": 75
+          },
+          "abilities": [
+            {
+              "name": "Flash Fire",
+              "effect": "Protects against Fire moves. Once one has been blocked, the Pokémon's own Fire moves inflict 1.5× damage until it leaves battle.",
+              "hidden": false
+            },
+            {
+              "name": "Weak Armor",
+              "effect": "Raises Speed and lowers Defense by one stage each upon being hit by a physical move.",
+              "hidden": true
+            }
+          ]
+        }
+      ],
+      "abilities": [
+        {
+          "name": "Flash Fire",
+          "effect": "Protects against Fire moves. Once one has been blocked, the Pokémon's own Fire moves inflict 1.5× damage until it leaves battle.",
+          "hidden": false
+        },
+        {
+          "name": "Weak Armor",
+          "effect": "Raises Speed and lowers Defense by one stage each upon being hit by a physical move.",
+          "hidden": true
+        }
+      ]
+    },
+    "malvalame": {
+      "dexId": 937,
+      "slug": "ceruledge",
+      "nameEn": "Ceruledge",
+      "baseExp": 263,
+      "base": {
+        "hp": 75,
+        "atk": 125,
+        "def": 80,
+        "spa": 60,
+        "spd": 100,
+        "spe": 85
+      },
+      "evYield": {
+        "atk": 2
+      },
+      "types": [
+        "fire",
+        "ghost"
+      ],
+      "nameFr": "Malvalame",
+      "startSlug": "ceruledge",
+      "evoChain": [
+        {
+          "dexId": 935,
+          "slug": "charcadet",
+          "nameEn": "Charcadet",
+          "nameFr": "Charbambin",
+          "minLevel": null,
+          "trigger": null,
+          "item": null,
+          "minHappiness": null,
+          "base": {
+            "hp": 40,
+            "atk": 50,
+            "def": 40,
+            "spa": 50,
+            "spd": 40,
+            "spe": 35
+          },
+          "abilities": [
+            {
+              "name": "Flash Fire",
+              "effect": "Protects against Fire moves. Once one has been blocked, the Pokémon's own Fire moves inflict 1.5× damage until it leaves battle.",
+              "hidden": false
+            },
+            {
+              "name": "Flame Body",
+              "effect": "Has a 30% chance of burning attacking Pokémon on contact.",
+              "hidden": true
+            }
+          ]
+        },
+        {
+          "dexId": 937,
+          "slug": "ceruledge",
+          "nameEn": "Ceruledge",
+          "nameFr": "Malvalame",
+          "minLevel": null,
+          "trigger": "use-item",
+          "item": "malicious-armor",
+          "minHappiness": null,
+          "base": {
+            "hp": 75,
+            "atk": 125,
+            "def": 80,
+            "spa": 60,
+            "spd": 100,
+            "spe": 85
+          },
+          "abilities": [
+            {
+              "name": "Flash Fire",
+              "effect": "Protects against Fire moves. Once one has been blocked, the Pokémon's own Fire moves inflict 1.5× damage until it leaves battle.",
+              "hidden": false
+            },
+            {
+              "name": "Weak Armor",
+              "effect": "Raises Speed and lowers Defense by one stage each upon being hit by a physical move.",
+              "hidden": true
+            }
+          ]
+        }
+      ],
+      "abilities": [
+        {
+          "name": "Flash Fire",
+          "effect": "Protects against Fire moves. Once one has been blocked, the Pokémon's own Fire moves inflict 1.5× damage until it leaves battle.",
+          "hidden": false
+        },
+        {
+          "name": "Weak Armor",
+          "effect": "Raises Speed and lowers Defense by one stage each upon being hit by a physical move.",
+          "hidden": true
+        }
+      ]
+    },
+    "sarmurai": {
+      "dexId": 768,
+      "slug": "golisopod",
+      "nameEn": "Golisopod",
+      "baseExp": 186,
+      "base": {
+        "hp": 75,
+        "atk": 125,
+        "def": 140,
+        "spa": 60,
+        "spd": 90,
+        "spe": 40
+      },
+      "evYield": {
+        "def": 2
+      },
+      "types": [
+        "bug",
+        "water"
+      ],
+      "nameFr": "Sarmuraï",
+      "startSlug": "golisopod",
+      "evoChain": [
+        {
+          "dexId": 767,
+          "slug": "wimpod",
+          "nameEn": "Wimpod",
+          "nameFr": "Sovkipou",
+          "minLevel": null,
+          "trigger": null,
+          "item": null,
+          "minHappiness": null,
+          "base": {
+            "hp": 25,
+            "atk": 35,
+            "def": 40,
+            "spa": 20,
+            "spd": 30,
+            "spe": 80
+          },
+          "abilities": [
+            {
+              "name": "Wimp Out",
+              "effect": "This Pokémon automatically switches out when its HP drops below half.",
+              "hidden": false
+            }
+          ]
+        },
+        {
+          "dexId": 768,
+          "slug": "golisopod",
+          "nameEn": "Golisopod",
+          "nameFr": "Sarmuraï",
+          "minLevel": 30,
+          "trigger": "level-up",
+          "item": null,
+          "minHappiness": null,
+          "base": {
+            "hp": 75,
+            "atk": 125,
+            "def": 140,
+            "spa": 60,
+            "spd": 90,
+            "spe": 40
+          },
+          "abilities": [
+            {
+              "name": "Emergency Exit",
+              "effect": "This Pokémon automatically switches out when its HP drops below half.",
+              "hidden": false
+            }
+          ]
+        }
+      ],
+      "abilities": [
+        {
+          "name": "Emergency Exit",
+          "effect": "This Pokémon automatically switches out when its HP drops below half.",
+          "hidden": false
+        }
+      ]
+    },
+    "cizayox": {
+      "dexId": 212,
+      "slug": "scizor",
+      "nameEn": "Scizor",
+      "baseExp": 175,
+      "base": {
+        "hp": 70,
+        "atk": 130,
+        "def": 100,
+        "spa": 55,
+        "spd": 80,
+        "spe": 65
+      },
+      "evYield": {
+        "atk": 2
+      },
+      "types": [
+        "bug",
+        "steel"
+      ],
+      "nameFr": "Cizayox",
+      "startSlug": "scizor",
+      "evoChain": [
+        {
+          "dexId": 123,
+          "slug": "scyther",
+          "nameEn": "Scyther",
+          "nameFr": "Insécateur",
+          "minLevel": null,
+          "trigger": null,
+          "item": null,
+          "minHappiness": null,
+          "base": {
+            "hp": 70,
+            "atk": 110,
+            "def": 80,
+            "spa": 55,
+            "spd": 80,
+            "spe": 105
+          },
+          "abilities": [
+            {
+              "name": "Swarm",
+              "effect": "Strengthens Bug moves to inflict 1.5× damage at 1/3 max HP or less.",
+              "hidden": false
+            },
+            {
+              "name": "Technician",
+              "effect": "Strengthens moves of 60 base power or less to 1.5× their power.",
+              "hidden": false
+            },
+            {
+              "name": "Steadfast",
+              "effect": "Raises Speed one stage upon flinching.",
+              "hidden": true
+            }
+          ]
+        },
+        {
+          "dexId": 212,
+          "slug": "scizor",
+          "nameEn": "Scizor",
+          "nameFr": "Cizayox",
+          "minLevel": null,
+          "trigger": "trade",
+          "item": null,
+          "minHappiness": null,
+          "base": {
+            "hp": 70,
+            "atk": 130,
+            "def": 100,
+            "spa": 55,
+            "spd": 80,
+            "spe": 65
+          },
+          "abilities": [
+            {
+              "name": "Swarm",
+              "effect": "Strengthens Bug moves to inflict 1.5× damage at 1/3 max HP or less.",
+              "hidden": false
+            },
+            {
+              "name": "Technician",
+              "effect": "Strengthens moves of 60 base power or less to 1.5× their power.",
+              "hidden": false
+            },
+            {
+              "name": "Light Metal",
+              "effect": "Halves the Pokémon's weight.",
+              "hidden": true
+            }
+          ]
+        }
+      ],
+      "abilities": [
+        {
+          "name": "Swarm",
+          "effect": "Strengthens Bug moves to inflict 1.5× damage at 1/3 max HP or less.",
+          "hidden": false
+        },
+        {
+          "name": "Technician",
+          "effect": "Strengthens moves of 60 base power or less to 1.5× their power.",
+          "hidden": false
+        },
+        {
+          "name": "Light Metal",
+          "effect": "Halves the Pokémon's weight.",
+          "hidden": true
+        }
+      ]
+    }
+  },
+  "enemies": {
+    "amphinobi": {
+      "dexId": 658,
+      "nameEn": "Greninja",
+      "baseExp": 239,
+      "evYield": {
+        "spe": 3
+      },
+      "base": {
+        "hp": 72,
+        "atk": 95,
+        "def": 67,
+        "spa": 103,
+        "spd": 71,
+        "spe": 122
+      }
+    },
+    "aeropteryx": {
+      "dexId": 567,
+      "nameEn": "Archeops",
+      "baseExp": 177,
+      "evYield": {
+        "atk": 2
+      },
+      "base": {
+        "hp": 75,
+        "atk": 140,
+        "def": 65,
+        "spa": 112,
+        "spd": 65,
+        "spe": 110
+      }
+    },
+    "anchwatt": {
+      "dexId": 602,
+      "nameEn": "Tynamo",
+      "baseExp": 55,
+      "evYield": {
+        "spe": 1
+      },
+      "base": {
+        "hp": 35,
+        "atk": 55,
+        "def": 40,
+        "spa": 45,
+        "spd": 40,
+        "spe": 60
+      }
+    },
+    "archeomire": {
+      "dexId": 436,
+      "nameEn": "Bronzor",
+      "baseExp": 60,
+      "evYield": {
+        "def": 1
+      },
+      "base": {
+        "hp": 57,
+        "atk": 24,
+        "def": 86,
+        "spa": 24,
+        "spd": 86,
+        "spe": 23
+      }
+    },
+    "arkeapti": {
+      "dexId": 566,
+      "nameEn": "Archen",
+      "baseExp": 71,
+      "evYield": {
+        "atk": 1
+      },
+      "base": {
+        "hp": 55,
+        "atk": 112,
+        "def": 45,
+        "spa": 74,
+        "spd": 45,
+        "spe": 70
+      }
+    },
+    "bacabouh": {
+      "dexId": 769,
+      "nameEn": "Sandygast",
+      "baseExp": 64,
+      "evYield": {
+        "def": 1
+      },
+      "base": {
+        "hp": 55,
+        "atk": 55,
+        "def": 80,
+        "spa": 70,
+        "spd": 45,
+        "spe": 15
+      }
+    },
+    "aflamanoir": {
+      "dexId": 631,
+      "nameEn": "Heatmor",
+      "baseExp": 169,
+      "evYield": {
+        "spa": 2
+      },
+      "base": {
+        "hp": 85,
+        "atk": 97,
+        "def": 66,
+        "spa": 105,
+        "spd": 66,
+        "spe": 65
+      }
+    },
+    "brasegali": {
+      "dexId": 257,
+      "nameEn": "Blaziken",
+      "baseExp": 239,
+      "evYield": {
+        "atk": 3
+      },
+      "base": {
+        "hp": 80,
+        "atk": 120,
+        "def": 70,
+        "spa": 110,
+        "spd": 70,
+        "spe": 80
+      }
+    },
+    "archeodong": {
+      "dexId": 437,
+      "nameEn": "Bronzong",
+      "baseExp": 175,
+      "evYield": {
+        "def": 1,
+        "spd": 1
+      },
+      "base": {
+        "hp": 67,
+        "atk": 89,
+        "def": 116,
+        "spa": 79,
+        "spd": 116,
+        "spe": 33
+      }
+    },
+    "avaltout": {
+      "dexId": 317,
+      "nameEn": "Swalot",
+      "baseExp": 163,
+      "evYield": {
+        "hp": 2
+      },
+      "base": {
+        "hp": 100,
+        "atk": 73,
+        "def": 83,
+        "spa": 73,
+        "spd": 83,
+        "spe": 55
+      }
+    },
+    "batracne": {
+      "dexId": 536,
+      "nameEn": "Palpitoad",
+      "baseExp": 134,
+      "evYield": {
+        "hp": 2
+      },
+      "base": {
+        "hp": 75,
+        "atk": 65,
+        "def": 55,
+        "spa": 65,
+        "spd": 55,
+        "spe": 69
+      }
+    },
+    "baggiguane": {
+      "dexId": 559,
+      "nameEn": "Scraggy",
+      "baseExp": 70,
+      "evYield": {
+        "atk": 1
+      },
+      "base": {
+        "hp": 50,
+        "atk": 75,
+        "def": 70,
+        "spa": 35,
+        "spd": 70,
+        "spe": 48
+      }
+    },
+    "bargantua": {
+      "dexId": 550,
+      "nameEn": "Basculin Red Striped",
+      "baseExp": 161,
+      "evYield": {
+        "spe": 2
+      },
+      "base": {
+        "hp": 70,
+        "atk": 92,
+        "def": 65,
+        "spa": 80,
+        "spd": 55,
+        "spe": 98
+      }
+    },
+    "carmadura": {
+      "dexId": 936,
+      "nameEn": "Armarouge",
+      "baseExp": 263,
+      "evYield": {
+        "spa": 2
+      },
+      "base": {
+        "hp": 85,
+        "atk": 60,
+        "def": 100,
+        "spa": 125,
+        "spd": 80,
+        "spe": 75
+      }
+    },
+    "baggaid": {
+      "dexId": 560,
+      "nameEn": "Scrafty",
+      "baseExp": 171,
+      "evYield": {
+        "def": 1,
+        "spd": 1
+      },
+      "base": {
+        "hp": 65,
+        "atk": 90,
+        "def": 115,
+        "spa": 45,
+        "spd": 115,
+        "spe": 58
+      }
+    },
+    "bruyverne": {
+      "dexId": 715,
+      "nameEn": "Noivern",
+      "baseExp": 187,
+      "evYield": {
+        "spe": 2
+      },
+      "base": {
+        "hp": 85,
+        "atk": 70,
+        "def": 80,
+        "spa": 97,
+        "spd": 80,
+        "spe": 123
+      }
+    },
+    "baudrive": {
+      "dexId": 425,
+      "nameEn": "Drifloon",
+      "baseExp": 70,
+      "evYield": {
+        "hp": 1
+      },
+      "base": {
+        "hp": 90,
+        "atk": 50,
+        "def": 34,
+        "spa": 60,
+        "spd": 44,
+        "spe": 70
+      }
+    },
+    "cizayox": {
+      "dexId": 212,
+      "nameEn": "Scizor",
+      "baseExp": 175,
+      "evYield": {
+        "atk": 2
+      },
+      "base": {
+        "hp": 70,
+        "atk": 130,
+        "def": 100,
+        "spa": 55,
+        "spd": 80,
+        "spe": 65
+      }
+    },
+    "brutapode": {
+      "dexId": 545,
+      "nameEn": "Scolipede",
+      "baseExp": 218,
+      "evYield": {
+        "spe": 3
+      },
+      "base": {
+        "hp": 60,
+        "atk": 100,
+        "def": 89,
+        "spa": 55,
+        "spd": 69,
+        "spe": 112
+      }
+    },
+    "cacturne": {
+      "dexId": 332,
+      "nameEn": "Cacturne",
+      "baseExp": 166,
+      "evYield": {
+        "atk": 1,
+        "spa": 1
+      },
+      "base": {
+        "hp": 70,
+        "atk": 115,
+        "def": 60,
+        "spa": 115,
+        "spd": 60,
+        "spe": 55
+      }
+    },
+    "camerupt": {
+      "dexId": 323,
+      "nameEn": "Camerupt",
+      "baseExp": 161,
+      "evYield": {
+        "atk": 1,
+        "spa": 1
+      },
+      "base": {
+        "hp": 70,
+        "atk": 100,
+        "def": 70,
+        "spa": 105,
+        "spd": 75,
+        "spe": 40
+      }
+    },
+    "chacripan": {
+      "dexId": 509,
+      "nameEn": "Purrloin",
+      "baseExp": 56,
+      "evYield": {
+        "spe": 1
+      },
+      "base": {
+        "hp": 41,
+        "atk": 50,
+        "def": 37,
+        "spa": 50,
+        "spd": 37,
+        "spe": 66
+      }
+    },
+    "carchacrok": {
+      "dexId": 445,
+      "nameEn": "Garchomp",
+      "baseExp": 270,
+      "evYield": {
+        "atk": 3
+      },
+      "base": {
+        "hp": 108,
+        "atk": 130,
+        "def": 95,
+        "spa": 80,
+        "spd": 85,
+        "spe": 102
+      }
+    },
+    "chovsourir": {
+      "dexId": 527,
+      "nameEn": "Woobat",
+      "baseExp": 65,
+      "evYield": {
+        "spe": 1
+      },
+      "base": {
+        "hp": 65,
+        "atk": 45,
+        "def": 43,
+        "spa": 55,
+        "spd": 43,
+        "spe": 72
+      }
+    },
+    "cliticlic": {
+      "dexId": 601,
+      "nameEn": "Klinklang",
+      "baseExp": 234,
+      "evYield": {
+        "def": 3
+      },
+      "base": {
+        "hp": 60,
+        "atk": 100,
+        "def": 115,
+        "spa": 70,
+        "spd": 85,
+        "spe": 90
+      }
+    },
+    "charpenti": {
+      "dexId": 532,
+      "nameEn": "Timburr",
+      "baseExp": 61,
+      "evYield": {
+        "atk": 1
+      },
+      "base": {
+        "hp": 75,
+        "atk": 80,
+        "def": 55,
+        "spa": 25,
+        "spd": 35,
+        "spe": 35
+      }
+    },
+    "coupenotte": {
+      "dexId": 610,
+      "nameEn": "Axew",
+      "baseExp": 64,
+      "evYield": {
+        "atk": 1
+      },
+      "base": {
+        "hp": 46,
+        "atk": 87,
+        "def": 60,
+        "spa": 30,
+        "spd": 40,
+        "spe": 57
+      }
+    },
+    "cornebre": {
+      "dexId": 198,
+      "nameEn": "Murkrow",
+      "baseExp": 81,
+      "evYield": {
+        "spe": 1
+      },
+      "base": {
+        "hp": 60,
+        "atk": 85,
+        "def": 42,
+        "spa": 85,
+        "spd": 42,
+        "spe": 91
+      }
+    },
+    "crapustule": {
+      "dexId": 537,
+      "nameEn": "Seismitoad",
+      "baseExp": 229,
+      "evYield": {
+        "hp": 3
+      },
+      "base": {
+        "hp": 105,
+        "atk": 95,
+        "def": 75,
+        "spa": 85,
+        "spd": 75,
+        "spe": 74
+      }
+    },
+    "crabicoque": {
+      "dexId": 557,
+      "nameEn": "Dwebble",
+      "baseExp": 65,
+      "evYield": {
+        "def": 1
+      },
+      "base": {
+        "hp": 50,
+        "atk": 65,
+        "def": 85,
+        "spa": 35,
+        "spd": 35,
+        "spe": 55
+      }
+    },
+    "crabaraque": {
+      "dexId": 558,
+      "nameEn": "Crustle",
+      "baseExp": 170,
+      "evYield": {
+        "def": 2
+      },
+      "base": {
+        "hp": 70,
+        "atk": 105,
+        "def": 125,
+        "spa": 65,
+        "spd": 75,
+        "spe": 45
+      }
+    },
+    "cryptero": {
+      "dexId": 561,
+      "nameEn": "Sigilyph",
+      "baseExp": 172,
+      "evYield": {
+        "spa": 2
+      },
+      "base": {
+        "hp": 72,
+        "atk": 58,
+        "def": 80,
+        "spa": 103,
+        "spd": 80,
+        "spe": 97
+      }
+    },
+    "darumacho": {
+      "dexId": 555,
+      "nameEn": "Darmanitan Standard",
+      "baseExp": 168,
+      "evYield": {
+        "atk": 2
+      },
+      "base": {
+        "hp": 105,
+        "atk": 140,
+        "def": 55,
+        "spa": 30,
+        "spd": 55,
+        "spe": 95
+      }
+    },
+    "darumarond": {
+      "dexId": 554,
+      "nameEn": "Darumaka",
+      "baseExp": 63,
+      "evYield": {
+        "atk": 1
+      },
+      "base": {
+        "hp": 70,
+        "atk": 90,
+        "def": 45,
+        "spa": 15,
+        "spd": 45,
+        "spe": 50
+      }
+    },
+    "crocorible": {
+      "dexId": 553,
+      "nameEn": "Krookodile",
+      "baseExp": 234,
+      "evYield": {
+        "atk": 3
+      },
+      "base": {
+        "hp": 95,
+        "atk": 117,
+        "def": 80,
+        "spa": 65,
+        "spd": 70,
+        "spe": 92
+      }
+    },
+    "demolosse": {
+      "dexId": 229,
+      "nameEn": "Houndoom",
+      "baseExp": 175,
+      "evYield": {
+        "spa": 2
+      },
+      "base": {
+        "hp": 75,
+        "atk": 90,
+        "def": 50,
+        "spa": 110,
+        "spd": 80,
+        "spe": 95
+      }
+    },
+    "dragapult": {
+      "dexId": 887,
+      "nameEn": "Dragapult",
+      "baseExp": 300,
+      "evYield": {
+        "spe": 3
+      },
+      "base": {
+        "hp": 88,
+        "atk": 120,
+        "def": 75,
+        "spa": 100,
+        "spd": 75,
+        "spe": 142
+      }
+    },
+    "drascore": {
+      "dexId": 452,
+      "nameEn": "Drapion",
+      "baseExp": 175,
+      "evYield": {
+        "def": 2
+      },
+      "base": {
+        "hp": 70,
+        "atk": 90,
+        "def": 110,
+        "spa": 60,
+        "spd": 75,
+        "spe": 95
+      }
+    },
+    "drakkarmin": {
+      "dexId": 621,
+      "nameEn": "Druddigon",
+      "baseExp": 170,
+      "evYield": {
+        "atk": 2
+      },
+      "base": {
+        "hp": 77,
+        "atk": 120,
+        "def": 90,
+        "spa": 60,
+        "spd": 90,
+        "spe": 48
+      }
+    },
+    "forgelina": {
+      "dexId": 959,
+      "nameEn": "Tinkaton",
+      "baseExp": 253,
+      "evYield": {
+        "spd": 3
+      },
+      "base": {
+        "hp": 85,
+        "atk": 75,
+        "def": 77,
+        "spa": 70,
+        "spd": 105,
+        "spe": 94
+      }
+    },
+    "dunaja": {
+      "dexId": 843,
+      "nameEn": "Silicobra",
+      "baseExp": 63,
+      "evYield": {
+        "def": 1
+      },
+      "base": {
+        "hp": 52,
+        "atk": 57,
+        "def": 75,
+        "spa": 35,
+        "spd": 50,
+        "spe": 46
+      }
+    },
+    "escroco": {
+      "dexId": 552,
+      "nameEn": "Krokorok",
+      "baseExp": 123,
+      "evYield": {
+        "atk": 2
+      },
+      "base": {
+        "hp": 60,
+        "atk": 82,
+        "def": 45,
+        "spa": 45,
+        "spd": 45,
+        "spe": 74
+      }
+    },
+    "fantyrm": {
+      "dexId": 885,
+      "nameEn": "Dreepy",
+      "baseExp": 54,
+      "evYield": {
+        "spe": 1
+      },
+      "base": {
+        "hp": 28,
+        "atk": 60,
+        "def": 30,
+        "spa": 40,
+        "spd": 30,
+        "spe": 82
+      }
+    },
+    "dunaconda": {
+      "dexId": 844,
+      "nameEn": "Sandaconda",
+      "baseExp": 179,
+      "evYield": {
+        "def": 2
+      },
+      "base": {
+        "hp": 72,
+        "atk": 107,
+        "def": 125,
+        "spa": 65,
+        "spd": 70,
+        "spe": 71
+      }
+    },
+    "ectoplasma": {
+      "dexId": 94,
+      "nameEn": "Gengar",
+      "baseExp": 225,
+      "evYield": {
+        "spa": 3
+      },
+      "base": {
+        "hp": 60,
+        "atk": 65,
+        "def": 60,
+        "spa": 130,
+        "spd": 75,
+        "spe": 110
+      }
+    },
+    "fermite": {
+      "dexId": 632,
+      "nameEn": "Durant",
+      "baseExp": 169,
+      "evYield": {
+        "def": 2
+      },
+      "base": {
+        "hp": 58,
+        "atk": 109,
+        "def": 112,
+        "spa": 48,
+        "spd": 48,
+        "spe": 109
+      }
+    },
+    "frison": {
+      "dexId": 626,
+      "nameEn": "Bouffalant",
+      "baseExp": 172,
+      "evYield": {
+        "atk": 2
+      },
+      "base": {
+        "hp": 95,
+        "atk": 110,
+        "def": 95,
+        "spa": 40,
+        "spd": 95,
+        "spe": 55
+      }
+    },
+    "flamoutan": {
+      "dexId": 514,
+      "nameEn": "Simisear",
+      "baseExp": 174,
+      "evYield": {
+        "spe": 2
+      },
+      "base": {
+        "hp": 75,
+        "atk": 98,
+        "def": 63,
+        "spa": 98,
+        "spd": 63,
+        "spe": 101
+      }
+    },
+    "funecire": {
+      "dexId": 607,
+      "nameEn": "Litwick",
+      "baseExp": 55,
+      "evYield": {
+        "spa": 1
+      },
+      "base": {
+        "hp": 50,
+        "atk": 30,
+        "def": 55,
+        "spa": 65,
+        "spd": 55,
+        "spe": 20
+      }
+    },
+    "galeking": {
+      "dexId": 306,
+      "nameEn": "Aggron",
+      "baseExp": 239,
+      "evYield": {
+        "def": 3
+      },
+      "base": {
+        "hp": 70,
+        "atk": 110,
+        "def": 180,
+        "spa": 60,
+        "spd": 60,
+        "spe": 50
+      }
+    },
+    "gardefer": {
+      "dexId": 1006,
+      "nameEn": "Iron Valiant",
+      "baseExp": 295,
+      "evYield": {
+        "atk": 3
+      },
+      "base": {
+        "hp": 74,
+        "atk": 130,
+        "def": 90,
+        "spa": 120,
+        "spd": 60,
+        "spe": 116
+      }
+    },
+    "furaiglon": {
+      "dexId": 627,
+      "nameEn": "Rufflet",
+      "baseExp": 70,
+      "evYield": {
+        "atk": 1
+      },
+      "base": {
+        "hp": 70,
+        "atk": 83,
+        "def": 50,
+        "spa": 37,
+        "spd": 50,
+        "spe": 60
+      }
+    },
+    "gallame": {
+      "dexId": 475,
+      "nameEn": "Gallade",
+      "baseExp": 233,
+      "evYield": {
+        "atk": 3
+      },
+      "base": {
+        "hp": 68,
+        "atk": 125,
+        "def": 65,
+        "spa": 65,
+        "spd": 115,
+        "spe": 80
+      }
+    },
+    "geolithe": {
+      "dexId": 525,
+      "nameEn": "Boldore",
+      "baseExp": 137,
+      "evYield": {
+        "atk": 1,
+        "def": 1
+      },
+      "base": {
+        "hp": 70,
+        "atk": 105,
+        "def": 105,
+        "spa": 50,
+        "spd": 40,
+        "spe": 20
+      }
+    },
+    "gigalithe": {
+      "dexId": 526,
+      "nameEn": "Gigalith",
+      "baseExp": 232,
+      "evYield": {
+        "atk": 3
+      },
+      "base": {
+        "hp": 85,
+        "atk": 135,
+        "def": 130,
+        "spa": 60,
+        "spd": 80,
+        "spe": 25
+      }
+    },
+    "gigansel": {
+      "dexId": 934,
+      "nameEn": "Garganacl",
+      "baseExp": 250,
+      "evYield": {
+        "def": 3
+      },
+      "base": {
+        "hp": 100,
+        "atk": 100,
+        "def": 130,
+        "spa": 45,
+        "spd": 90,
+        "spe": 35
+      }
+    },
+    "gloupti": {
+      "dexId": 316,
+      "nameEn": "Gulpin",
+      "baseExp": 60,
+      "evYield": {
+        "hp": 1
+      },
+      "base": {
+        "hp": 70,
+        "atk": 43,
+        "def": 53,
+        "spa": 43,
+        "spd": 53,
+        "spe": 40
+      }
+    },
+    "hippodocus": {
+      "dexId": 450,
+      "nameEn": "Hippowdon",
+      "baseExp": 184,
+      "evYield": {
+        "def": 2
+      },
+      "base": {
+        "hp": 108,
+        "atk": 112,
+        "def": 118,
+        "spa": 68,
+        "spd": 72,
+        "spe": 47
+      }
+    },
+    "gueriaigle": {
+      "dexId": 628,
+      "nameEn": "Braviary",
+      "baseExp": 179,
+      "evYield": {
+        "atk": 2
+      },
+      "base": {
+        "hp": 100,
+        "atk": 123,
+        "def": 75,
+        "spa": 57,
+        "spd": 75,
+        "spe": 80
+      }
+    },
+    "golemastoc": {
+      "dexId": 623,
+      "nameEn": "Golurk",
+      "baseExp": 169,
+      "evYield": {
+        "atk": 2
+      },
+      "base": {
+        "hp": 89,
+        "atk": 124,
+        "def": 80,
+        "spa": 55,
+        "spd": 80,
+        "spe": 55
+      }
+    },
+    "gringolem": {
+      "dexId": 622,
+      "nameEn": "Golett",
+      "baseExp": 61,
+      "evYield": {
+        "atk": 1
+      },
+      "base": {
+        "hp": 59,
+        "atk": 74,
+        "def": 50,
+        "spa": 35,
+        "spd": 50,
+        "spe": 35
+      }
+    },
+    "incisache": {
+      "dexId": 611,
+      "nameEn": "Fraxure",
+      "baseExp": 144,
+      "evYield": {
+        "atk": 2
+      },
+      "base": {
+        "hp": 66,
+        "atk": 117,
+        "def": 70,
+        "spa": 40,
+        "spd": 50,
+        "spe": 67
+      }
+    },
+    "lucario": {
+      "dexId": 448,
+      "nameEn": "Lucario",
+      "baseExp": 184,
+      "evYield": {
+        "atk": 1,
+        "spa": 1
+      },
+      "base": {
+        "hp": 70,
+        "atk": 110,
+        "def": 70,
+        "spa": 115,
+        "spd": 70,
+        "spe": 90
+      }
+    },
+    "judokrak": {
+      "dexId": 538,
+      "nameEn": "Throh",
+      "baseExp": 163,
+      "evYield": {
+        "hp": 2
+      },
+      "base": {
+        "hp": 120,
+        "atk": 100,
+        "def": 85,
+        "spa": 30,
+        "spd": 85,
+        "spe": 45
+      }
+    },
+    "kaorine": {
+      "dexId": 344,
+      "nameEn": "Claydol",
+      "baseExp": 175,
+      "evYield": {
+        "spd": 2
+      },
+      "base": {
+        "hp": 60,
+        "atk": 70,
+        "def": 105,
+        "spa": 70,
+        "spd": 120,
+        "spe": 75
+      }
+    },
+    "karaclee": {
+      "dexId": 539,
+      "nameEn": "Sawk",
+      "baseExp": 163,
+      "evYield": {
+        "atk": 2
+      },
+      "base": {
+        "hp": 75,
+        "atk": 125,
+        "def": 75,
+        "spa": 30,
+        "spd": 75,
+        "spe": 85
+      }
+    },
+    "lamperoie": {
+      "dexId": 603,
+      "nameEn": "Eelektrik",
+      "baseExp": 142,
+      "evYield": {
+        "atk": 2
+      },
+      "base": {
+        "hp": 65,
+        "atk": 85,
+        "def": 70,
+        "spa": 75,
+        "spd": 70,
+        "spe": 40
+      }
+    },
+    "malvalame": {
+      "dexId": 937,
+      "nameEn": "Ceruledge",
+      "baseExp": 263,
+      "evYield": {
+        "atk": 2
+      },
+      "base": {
+        "hp": 75,
+        "atk": 125,
+        "def": 80,
+        "spa": 60,
+        "spd": 100,
+        "spe": 85
+      }
+    },
+    "kungfouine": {
+      "dexId": 619,
+      "nameEn": "Mienfoo",
+      "baseExp": 70,
+      "evYield": {
+        "atk": 1
+      },
+      "base": {
+        "hp": 45,
+        "atk": 85,
+        "def": 50,
+        "spa": 55,
+        "spd": 50,
+        "spe": 65
+      }
+    },
+    "leopardus": {
+      "dexId": 510,
+      "nameEn": "Liepard",
+      "baseExp": 156,
+      "evYield": {
+        "spe": 2
+      },
+      "base": {
+        "hp": 64,
+        "atk": 88,
+        "def": 50,
+        "spa": 88,
+        "spd": 50,
+        "spe": 106
+      }
+    },
+    "lewsor": {
+      "dexId": 605,
+      "nameEn": "Elgyem",
+      "baseExp": 67,
+      "evYield": {
+        "spa": 1
+      },
+      "base": {
+        "hp": 55,
+        "atk": 55,
+        "def": 55,
+        "spa": 85,
+        "spd": 55,
+        "spe": 30
+      }
+    },
+    "lugulabre": {
+      "dexId": 609,
+      "nameEn": "Chandelure",
+      "baseExp": 234,
+      "evYield": {
+        "spa": 3
+      },
+      "base": {
+        "hp": 60,
+        "atk": 55,
+        "def": 90,
+        "spa": 145,
+        "spd": 90,
+        "spe": 80
+      }
+    },
+    "machoc": {
+      "dexId": 66,
+      "nameEn": "Machop",
+      "baseExp": 61,
+      "evYield": {
+        "atk": 1
+      },
+      "base": {
+        "hp": 70,
+        "atk": 80,
+        "def": 50,
+        "spa": 35,
+        "spd": 35,
+        "spe": 35
+      }
+    },
+    "mackogneur": {
+      "dexId": 68,
+      "nameEn": "Machamp",
+      "baseExp": 227,
+      "evYield": {
+        "atk": 3
+      },
+      "base": {
+        "hp": 90,
+        "atk": 130,
+        "def": 80,
+        "spa": 65,
+        "spd": 85,
+        "spe": 55
+      }
+    },
+    "malosse": {
+      "dexId": 228,
+      "nameEn": "Houndour",
+      "baseExp": 66,
+      "evYield": {
+        "spa": 1
+      },
+      "base": {
+        "hp": 45,
+        "atk": 60,
+        "def": 30,
+        "spa": 80,
+        "spd": 50,
+        "spe": 65
+      }
+    },
+    "mamanbo": {
+      "dexId": 594,
+      "nameEn": "Alomomola",
+      "baseExp": 165,
+      "evYield": {
+        "hp": 2
+      },
+      "base": {
+        "hp": 165,
+        "atk": 75,
+        "def": 80,
+        "spa": 40,
+        "spd": 45,
+        "spe": 65
+      }
+    },
+    "megapagos": {
+      "dexId": 565,
+      "nameEn": "Carracosta",
+      "baseExp": 173,
+      "evYield": {
+        "def": 2
+      },
+      "base": {
+        "hp": 74,
+        "atk": 108,
+        "def": 133,
+        "spa": 83,
+        "spd": 65,
+        "spe": 32
+      }
+    },
+    "mascaiman": {
+      "dexId": 551,
+      "nameEn": "Sandile",
+      "baseExp": 58,
+      "evYield": {
+        "atk": 1
+      },
+      "base": {
+        "hp": 50,
+        "atk": 72,
+        "def": 35,
+        "spa": 35,
+        "spd": 35,
+        "spe": 65
+      }
+    },
+    "melancolux": {
+      "dexId": 608,
+      "nameEn": "Lampent",
+      "baseExp": 130,
+      "evYield": {
+        "spa": 2
+      },
+      "base": {
+        "hp": 60,
+        "atk": 40,
+        "def": 60,
+        "spa": 95,
+        "spd": 60,
+        "spe": 55
+      }
+    },
+    "meios": {
+      "dexId": 578,
+      "nameEn": "Duosion",
+      "baseExp": 130,
+      "evYield": {
+        "spa": 2
+      },
+      "base": {
+        "hp": 65,
+        "atk": 40,
+        "def": 50,
+        "spa": 125,
+        "spd": 60,
+        "spe": 30
+      }
+    },
+    "mesmerella": {
+      "dexId": 575,
+      "nameEn": "Gothorita",
+      "baseExp": 137,
+      "evYield": {
+        "spd": 2
+      },
+      "base": {
+        "hp": 60,
+        "atk": 45,
+        "def": 70,
+        "spa": 75,
+        "spd": 85,
+        "spe": 55
+      }
+    },
+    "metalosse": {
+      "dexId": 376,
+      "nameEn": "Metagross",
+      "baseExp": 270,
+      "evYield": {
+        "def": 3
+      },
+      "base": {
+        "hp": 80,
+        "atk": 135,
+        "def": 130,
+        "spa": 95,
+        "spd": 90,
+        "spe": 70
+      }
+    },
+    "metamorph": {
+      "dexId": 132,
+      "nameEn": "Ditto",
+      "baseExp": 101,
+      "evYield": {
+        "hp": 1
+      },
+      "base": {
+        "hp": 48,
+        "atk": 48,
+        "def": 48,
+        "spa": 48,
+        "spd": 48,
+        "spe": 48
+      }
+    },
+    "miasmax": {
+      "dexId": 569,
+      "nameEn": "Garbodor",
+      "baseExp": 166,
+      "evYield": {
+        "atk": 2
+      },
+      "base": {
+        "hp": 80,
+        "atk": 95,
+        "def": 82,
+        "spa": 60,
+        "spd": 82,
+        "spe": 75
+      }
+    },
+    "mimiqui": {
+      "dexId": 778,
+      "nameEn": "Mimikyu Disguised",
+      "baseExp": 167,
+      "evYield": {
+        "spd": 2
+      },
+      "base": {
+        "hp": 55,
+        "atk": 90,
+        "def": 80,
+        "spa": 50,
+        "spd": 105,
+        "spe": 96
+      }
+    },
+    "mimigal": {
+      "dexId": 167,
+      "nameEn": "Spinarak",
+      "baseExp": 50,
+      "evYield": {
+        "atk": 1
+      },
+      "base": {
+        "hp": 40,
+        "atk": 60,
+        "def": 40,
+        "spa": 40,
+        "spd": 40,
+        "spe": 30
+      }
+    },
+    "minotaupe": {
+      "dexId": 530,
+      "nameEn": "Excadrill",
+      "baseExp": 178,
+      "evYield": {
+        "atk": 2
+      },
+      "base": {
+        "hp": 110,
+        "atk": 135,
+        "def": 60,
+        "spa": 50,
+        "spd": 65,
+        "spe": 88
+      }
+    },
+    "miradar": {
+      "dexId": 505,
+      "nameEn": "Watchog",
+      "baseExp": 147,
+      "evYield": {
+        "atk": 2
+      },
+      "base": {
+        "hp": 60,
+        "atk": 85,
+        "def": 69,
+        "spa": 60,
+        "spd": 69,
+        "spe": 77
+      }
+    },
+    "mushana": {
+      "dexId": 518,
+      "nameEn": "Musharna",
+      "baseExp": 170,
+      "evYield": {
+        "hp": 2
+      },
+      "base": {
+        "hp": 116,
+        "atk": 55,
+        "def": 85,
+        "spa": 107,
+        "spd": 95,
+        "spe": 29
+      }
+    },
+    "monorpale": {
+      "dexId": 679,
+      "nameEn": "Honedge",
+      "baseExp": 65,
+      "evYield": {
+        "def": 1
+      },
+      "base": {
+        "hp": 45,
+        "atk": 80,
+        "def": 100,
+        "spa": 35,
+        "spd": 37,
+        "spe": 28
+      }
+    },
+    "momartik": {
+      "dexId": 478,
+      "nameEn": "Froslass",
+      "baseExp": 168,
+      "evYield": {
+        "spe": 2
+      },
+      "base": {
+        "hp": 70,
+        "atk": 80,
+        "def": 70,
+        "spa": 80,
+        "spd": 70,
+        "spe": 110
+      }
+    },
+    "nanmeouie": {
+      "dexId": 531,
+      "nameEn": "Audino",
+      "baseExp": 390,
+      "evYield": {
+        "hp": 2
+      },
+      "base": {
+        "hp": 103,
+        "atk": 60,
+        "def": 86,
+        "spa": 60,
+        "spd": 86,
+        "spe": 50
+      }
+    },
+    "mygavolt": {
+      "dexId": 596,
+      "nameEn": "Galvantula",
+      "baseExp": 165,
+      "evYield": {
+        "spe": 2
+      },
+      "base": {
+        "hp": 70,
+        "atk": 77,
+        "def": 60,
+        "spa": 97,
+        "spd": 60,
+        "spe": 108
+      }
+    },
+    "neitram": {
+      "dexId": 606,
+      "nameEn": "Beheeyem",
+      "baseExp": 170,
+      "evYield": {
+        "spa": 2
+      },
+      "base": {
+        "hp": 75,
+        "atk": 75,
+        "def": 75,
+        "spa": 125,
+        "spd": 95,
+        "spe": 40
+      }
+    },
+    "nodulithe": {
+      "dexId": 524,
+      "nameEn": "Roggenrola",
+      "baseExp": 56,
+      "evYield": {
+        "def": 1
+      },
+      "base": {
+        "hp": 55,
+        "atk": 75,
+        "def": 85,
+        "spa": 25,
+        "spd": 25,
+        "spe": 15
+      }
+    },
+    "nocturnoir": {
+      "dexId": 477,
+      "nameEn": "Dusknoir",
+      "baseExp": 236,
+      "evYield": {
+        "def": 1,
+        "spd": 2
+      },
+      "base": {
+        "hp": 45,
+        "atk": 100,
+        "def": 135,
+        "spa": 65,
+        "spd": 135,
+        "spe": 45
+      }
+    },
+    "ouvrifier": {
+      "dexId": 533,
+      "nameEn": "Gurdurr",
+      "baseExp": 142,
+      "evYield": {
+        "atk": 2
+      },
+      "base": {
+        "hp": 85,
+        "atk": 105,
+        "def": 85,
+        "spa": 40,
+        "spd": 50,
+        "spe": 40
+      }
+    },
+    "ohmassacre": {
+      "dexId": 604,
+      "nameEn": "Eelektross",
+      "baseExp": 232,
+      "evYield": {
+        "atk": 3
+      },
+      "base": {
+        "hp": 85,
+        "atk": 115,
+        "def": 80,
+        "spa": 105,
+        "spd": 80,
+        "spe": 50
+      }
+    },
+    "oniglali": {
+      "dexId": 362,
+      "nameEn": "Glalie",
+      "baseExp": 168,
+      "evYield": {
+        "hp": 2
+      },
+      "base": {
+        "hp": 80,
+        "atk": 80,
+        "def": 80,
+        "spa": 80,
+        "spd": 80,
+        "spe": 80
+      }
+    },
+    "sarmurai": {
+      "dexId": 768,
+      "nameEn": "Golisopod",
+      "baseExp": 186,
+      "evYield": {
+        "def": 2
+      },
+      "base": {
+        "hp": 75,
+        "atk": 125,
+        "def": 140,
+        "spa": 60,
+        "spd": 90,
+        "spe": 40
+      }
+    },
+    "pyronille": {
+      "dexId": 636,
+      "nameEn": "Larvesta",
+      "baseExp": 72,
+      "evYield": {
+        "atk": 1
+      },
+      "base": {
+        "hp": 55,
+        "atk": 85,
+        "def": 55,
+        "spa": 50,
+        "spd": 55,
+        "spe": 60
+      }
+    },
+    "pyrax": {
+      "dexId": 637,
+      "nameEn": "Volcarona",
+      "baseExp": 248,
+      "evYield": {
+        "spa": 3
+      },
+      "base": {
+        "hp": 85,
+        "atk": 60,
+        "def": 65,
+        "spa": 135,
+        "spd": 105,
+        "spe": 100
+      }
+    },
+    "ratentif": {
+      "dexId": 504,
+      "nameEn": "Patrat",
+      "baseExp": 51,
+      "evYield": {
+        "atk": 1
+      },
+      "base": {
+        "hp": 45,
+        "atk": 55,
+        "def": 39,
+        "spa": 35,
+        "spd": 39,
+        "spe": 42
+      }
+    },
+    "reshiram": {
+      "dexId": 643,
+      "nameEn": "Reshiram",
+      "baseExp": 306,
+      "evYield": {
+        "spa": 3
+      },
+      "base": {
+        "hp": 100,
+        "atk": 120,
+        "def": 100,
+        "spa": 150,
+        "spd": 120,
+        "spe": 90
+      }
+    },
+    "regirock": {
+      "dexId": 377,
+      "nameEn": "Regirock",
+      "baseExp": 261,
+      "evYield": {
+        "def": 3
+      },
+      "base": {
+        "hp": 80,
+        "atk": 100,
+        "def": 200,
+        "spa": 50,
+        "spd": 100,
+        "spe": 50
+      }
+    },
+    "rexillius": {
+      "dexId": 697,
+      "nameEn": "Tyrantrum",
+      "baseExp": 182,
+      "evYield": {
+        "atk": 2
+      },
+      "base": {
+        "hp": 82,
+        "atk": 121,
+        "def": 119,
+        "spa": 69,
+        "spd": 59,
+        "spe": 71
+      }
+    },
+    "scalpereur": {
+      "dexId": 983,
+      "nameEn": "Kingambit",
+      "baseExp": 275,
+      "evYield": {
+        "atk": 3
+      },
+      "base": {
+        "hp": 100,
+        "atk": 135,
+        "def": 120,
+        "spa": 60,
+        "spd": 85,
+        "spe": 50
+      }
+    },
+    "rototaupe": {
+      "dexId": 529,
+      "nameEn": "Drilbur",
+      "baseExp": 66,
+      "evYield": {
+        "atk": 1
+      },
+      "base": {
+        "hp": 60,
+        "atk": 85,
+        "def": 40,
+        "spa": 30,
+        "spd": 45,
+        "spe": 68
+      }
+    },
+    "scalpion": {
+      "dexId": 624,
+      "nameEn": "Pawniard",
+      "baseExp": 68,
+      "evYield": {
+        "atk": 1
+      },
+      "base": {
+        "hp": 45,
+        "atk": 85,
+        "def": 70,
+        "spa": 40,
+        "spd": 40,
+        "spe": 60
+      }
+    },
+    "selutin": {
+      "dexId": 932,
+      "nameEn": "Nacli",
+      "baseExp": 56,
+      "evYield": {
+        "def": 1
+      },
+      "base": {
+        "hp": 55,
+        "atk": 55,
+        "def": 75,
+        "spa": 35,
+        "spd": 35,
+        "spe": 25
+      }
+    },
+    "scalproie": {
+      "dexId": 625,
+      "nameEn": "Bisharp",
+      "baseExp": 172,
+      "evYield": {
+        "atk": 2
+      },
+      "base": {
+        "hp": 65,
+        "atk": 125,
+        "def": 100,
+        "spa": 60,
+        "spd": 70,
+        "spe": 70
+      }
+    },
+    "seleroc": {
+      "dexId": 337,
+      "nameEn": "Lunatone",
+      "baseExp": 161,
+      "evYield": {
+        "spa": 2
+      },
+      "base": {
+        "hp": 90,
+        "atk": 55,
+        "def": 65,
+        "spa": 95,
+        "spd": 85,
+        "spe": 70
+      }
+    },
+    "seviper": {
+      "dexId": 336,
+      "nameEn": "Seviper",
+      "baseExp": 160,
+      "evYield": {
+        "atk": 1,
+        "spa": 1
+      },
+      "base": {
+        "hp": 73,
+        "atk": 100,
+        "def": 60,
+        "spa": 100,
+        "spd": 60,
+        "spe": 65
+      }
+    },
+    "siderella": {
+      "dexId": 576,
+      "nameEn": "Gothitelle",
+      "baseExp": 221,
+      "evYield": {
+        "spd": 3
+      },
+      "base": {
+        "hp": 70,
+        "atk": 55,
+        "def": 95,
+        "spa": 95,
+        "spd": 110,
+        "spe": 65
+      }
+    },
+    "skelenox": {
+      "dexId": 355,
+      "nameEn": "Duskull",
+      "baseExp": 59,
+      "evYield": {
+        "spd": 1
+      },
+      "base": {
+        "hp": 20,
+        "atk": 40,
+        "def": 90,
+        "spa": 30,
+        "spd": 90,
+        "spe": 25
+      }
+    },
+    "solochi": {
+      "dexId": 633,
+      "nameEn": "Deino",
+      "baseExp": 60,
+      "evYield": {
+        "atk": 1
+      },
+      "base": {
+        "hp": 52,
+        "atk": 65,
+        "def": 50,
+        "spa": 45,
+        "spd": 50,
+        "spe": 38
+      }
+    },
+    "stalgamin": {
+      "dexId": 361,
+      "nameEn": "Snorunt",
+      "baseExp": 60,
+      "evYield": {
+        "hp": 1
+      },
+      "base": {
+        "hp": 50,
+        "atk": 50,
+        "def": 50,
+        "spa": 50,
+        "spd": 50,
+        "spe": 50
+      }
+    },
+    "statitik": {
+      "dexId": 595,
+      "nameEn": "Joltik",
+      "baseExp": 64,
+      "evYield": {
+        "spe": 1
+      },
+      "base": {
+        "hp": 50,
+        "atk": 47,
+        "def": 50,
+        "spa": 57,
+        "spd": 50,
+        "spe": 65
+      }
+    },
+    "solaroc": {
+      "dexId": 338,
+      "nameEn": "Solrock",
+      "baseExp": 161,
+      "evYield": {
+        "atk": 2
+      },
+      "base": {
+        "hp": 90,
+        "atk": 95,
+        "def": 85,
+        "spa": 55,
+        "spd": 65,
+        "spe": 70
+      }
+    },
+    "tenefix": {
+      "dexId": 302,
+      "nameEn": "Sableye",
+      "baseExp": 133,
+      "evYield": {
+        "atk": 1,
+        "def": 1
+      },
+      "base": {
+        "hp": 50,
+        "atk": 75,
+        "def": 75,
+        "spa": 65,
+        "spd": 65,
+        "spe": 50
+      }
+    },
+    "teraclope": {
+      "dexId": 356,
+      "nameEn": "Dusclops",
+      "baseExp": 159,
+      "evYield": {
+        "def": 1,
+        "spd": 1
+      },
+      "base": {
+        "hp": 40,
+        "atk": 70,
+        "def": 130,
+        "spa": 60,
+        "spd": 130,
+        "spe": 25
+      }
+    },
+    "tic": {
+      "dexId": 599,
+      "nameEn": "Klink",
+      "baseExp": 60,
+      "evYield": {
+        "def": 1
+      },
+      "base": {
+        "hp": 40,
+        "atk": 55,
+        "def": 70,
+        "spa": 45,
+        "spd": 60,
+        "spe": 30
+      }
+    },
+    "tranchodon": {
+      "dexId": 612,
+      "nameEn": "Haxorus",
+      "baseExp": 243,
+      "evYield": {
+        "atk": 3
+      },
+      "base": {
+        "hp": 76,
+        "atk": 147,
+        "def": 90,
+        "spa": 60,
+        "spd": 70,
+        "spe": 97
+      }
+    },
+    "trioxhydre": {
+      "dexId": 635,
+      "nameEn": "Hydreigon",
+      "baseExp": 270,
+      "evYield": {
+        "spa": 3
+      },
+      "base": {
+        "hp": 92,
+        "atk": 105,
+        "def": 90,
+        "spa": 125,
+        "spd": 90,
+        "spe": 98
+      }
+    },
+    "tritonde": {
+      "dexId": 535,
+      "nameEn": "Tympole",
+      "baseExp": 59,
+      "evYield": {
+        "spe": 1
+      },
+      "base": {
+        "hp": 50,
+        "atk": 50,
+        "def": 40,
+        "spa": 50,
+        "spd": 40,
+        "spe": 64
+      }
+    },
+    "ursaking": {
+      "dexId": 901,
+      "nameEn": "Ursaluna",
+      "baseExp": 275,
+      "evYield": {
+        "atk": 3
+      },
+      "base": {
+        "hp": 130,
+        "atk": 140,
+        "def": 105,
+        "spa": 45,
+        "spd": 80,
+        "spe": 50
+      }
+    },
+    "tutafeh": {
+      "dexId": 562,
+      "nameEn": "Yamask",
+      "baseExp": 61,
+      "evYield": {
+        "def": 1
+      },
+      "base": {
+        "hp": 38,
+        "atk": 30,
+        "def": 85,
+        "spa": 55,
+        "spd": 65,
+        "spe": 30
+      }
+    },
+    "tutankafer": {
+      "dexId": 563,
+      "nameEn": "Cofagrigus",
+      "baseExp": 169,
+      "evYield": {
+        "def": 2
+      },
+      "base": {
+        "hp": 58,
+        "atk": 50,
+        "def": 145,
+        "spa": 95,
+        "spd": 105,
+        "spe": 30
+      }
+    },
+    "ursaring": {
+      "dexId": 217,
+      "nameEn": "Ursaring",
+      "baseExp": 175,
+      "evYield": {
+        "atk": 2
+      },
+      "base": {
+        "hp": 90,
+        "atk": 130,
+        "def": 75,
+        "spa": 75,
+        "spd": 75,
+        "spe": 55
+      }
+    },
+    "venipatte": {
+      "dexId": 543,
+      "nameEn": "Venipede",
+      "baseExp": 52,
+      "evYield": {
+        "def": 1
+      },
+      "base": {
+        "hp": 30,
+        "atk": 45,
+        "def": 59,
+        "spa": 30,
+        "spd": 39,
+        "spe": 57
+      }
+    },
+    "vibraninf": {
+      "dexId": 329,
+      "nameEn": "Vibrava",
+      "baseExp": 119,
+      "evYield": {
+        "atk": 1,
+        "spe": 1
+      },
+      "base": {
+        "hp": 50,
+        "atk": 70,
+        "def": 50,
+        "spa": 50,
+        "spd": 50,
+        "spe": 70
+      }
+    },
+    "voltorbe": {
+      "dexId": 100,
+      "nameEn": "Voltorb",
+      "baseExp": 66,
+      "evYield": {
+        "spe": 1
+      },
+      "base": {
+        "hp": 40,
+        "atk": 30,
+        "def": 50,
+        "spa": 55,
+        "spd": 55,
+        "spe": 100
+      }
+    },
+    "zekrom": {
+      "dexId": 644,
+      "nameEn": "Zekrom",
+      "baseExp": 306,
+      "evYield": {
+        "atk": 3
+      },
+      "base": {
+        "hp": 100,
+        "atk": 150,
+        "def": 120,
+        "spa": 120,
+        "spd": 100,
+        "spe": 90
+      }
+    },
+    "zebibron": {
+      "dexId": 522,
+      "nameEn": "Blitzle",
+      "baseExp": 59,
+      "evYield": {
+        "spe": 1
+      },
+      "base": {
+        "hp": 45,
+        "atk": 60,
+        "def": 32,
+        "spa": 50,
+        "spd": 32,
+        "spe": 76
+      }
+    },
+    "vostourno": {
+      "dexId": 629,
+      "nameEn": "Vullaby",
+      "baseExp": 74,
+      "evYield": {
+        "def": 1
+      },
+      "base": {
+        "hp": 70,
+        "atk": 55,
+        "def": 75,
+        "spa": 45,
+        "spd": 65,
+        "spe": 60
+      }
+    },
+    "viskuse": {
+      "dexId": 592,
+      "nameEn": "Frillish Male",
+      "baseExp": 67,
+      "evYield": {
+        "spd": 1
+      },
+      "base": {
+        "hp": 55,
+        "atk": 40,
+        "def": 50,
+        "spa": 65,
+        "spd": 85,
+        "spe": 40
+      }
+    }
+  }
+}
